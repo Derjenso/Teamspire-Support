@@ -132,7 +132,8 @@ try{var u=new URL(location.href);u.searchParams.set('lang',l);history.replaceSta
 var src=location.hash.slice(1)||location.search.slice(1),i=src.indexOf('redirect_to='),to=i>=0?src.slice(i+12):'',rest=i>=0?src.slice(0,i):src,p={};
 try{if(/^[a-z]+%3A/i.test(to))to=decodeURIComponent(to)}catch(e){}
 rest.split('&').forEach(function(kv){var j=kv.indexOf('=');if(j>0){try{p[kv.slice(0,j)]=decodeURIComponent(kv.slice(j+1))}catch(e){}}});
-if(!/^(coachly|exp|exps):\/\//i.test(to))to='coachly://reset-password';
+var E={dev:'coachly',uat:'coachly-uat'}[p.env];
+if(!/^(coachly|coachly-uat|exp|exps):\/\//i.test(to))to=(E||'coachly')+'://reset-password';
 var ok=!!p.token_hash&&(!p.type||p.type==='recovery');
 document.getElementById(ok?'reset-ok':'reset-bad').hidden=false;
 if(!ok)return;

@@ -148,7 +148,7 @@ document.getElementById(ok?'sh-ok':'sh-bad').hidden=false;
 var mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(!mobile)document.getElementById('sh-desk').hidden=false;
 if(!ok)return;
-var target='coachly://teilen?'+kind+'='+encodeURIComponent(id);
+var target=(q.get('env')==='uat'?'coachly-uat':'coachly')+'://teilen?'+kind+'='+encodeURIComponent(id);
 document.querySelectorAll('.open-app').forEach(function(a){a.href=target});
 })();</script></body>
 </html>
