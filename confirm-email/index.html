@@ -142,7 +142,9 @@ var SB="https://hseomisqhrybhfthaeff.supabase.co",KEY="sb_publishable_P-zcBaOLCC
 var src=location.hash.slice(1)||location.search.slice(1),i=src.indexOf('redirect_to='),to=i>=0?src.slice(i+12):'',rest=i>=0?src.slice(0,i):src,p={};
 try{if(/^[a-z]+%3A/i.test(to))to=decodeURIComponent(to)}catch(e){}
 rest.split('&').forEach(function(kv){var j=kv.indexOf('=');if(j>0){try{p[kv.slice(0,j)]=decodeURIComponent(kv.slice(j+1))}catch(e){}}});
-if(!/^(coachly|exp|exps):\/\//i.test(to))to='coachly://confirm-email';
+var ENV={dev:{sb:"https://bkfuzciuibaxlhegrmuo.supabase.co",key:"sb_publishable_A7A0zLBhXC_437w-nz6nmQ_BOLfbTm9",app:"coachly"},uat:{sb:"https://tkfphycbdcwbnrzuwier.supabase.co",key:"sb_publishable_JWmDLi-MRO3j92FmbUteWA_Ei81Wcr9",app:"coachly-uat"}},E=Object.prototype.hasOwnProperty.call(ENV,p.env)?ENV[p.env]:null;
+if(E){SB=E.sb;KEY=E.key}
+if(!/^(coachly|coachly-uat|exp|exps):\/\//i.test(to))to=(E?E.app:'coachly')+'://confirm-email';
 try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 var type=p.type==='email_change'?'email_change':'signup',em=p.email?'&email='+encodeURIComponent(p.email):'';
 var mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
