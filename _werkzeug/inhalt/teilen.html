@@ -1,0 +1,49 @@
+<!--meta
+{
+ "path": "teilen/",
+ "titleDe": "Geteilt aus Teamspire",
+ "titleEn": "Shared from Teamspire",
+ "descDe": "Eine Übung oder Trainingseinheit aus der App Teamspire – Coach.",
+ "descEn": "A drill or training session from the Teamspire – Coach app.",
+ "nav": ""
+}
+-->
+<!--head-->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Teamspire">
+<meta property="og:title" content="Geteilt aus Teamspire · Shared from Teamspire">
+<meta property="og:description" content="Übung oder Trainingseinheit in der App öffnen · Open the drill or session in the app">
+<meta property="og:image" content="{{SITE}}og-image.png">
+<style>.k{display:none}html[data-kind="uebung"] .k-uebung,html[data-kind="einheit"] .k-einheit,html[data-kind=""] .k-none{display:inline}</style>
+<!--body-->
+<div class="pagehead">
+<h1 lang="de">Geteilte <span class="k k-uebung">Übung</span><span class="k k-einheit">Trainingseinheit</span><span class="k k-none">Inhalte</span></h1><h1 lang="en">Shared <span class="k k-uebung">drill</span><span class="k k-einheit">training session</span><span class="k k-none">content</span></h1>
+<p lang="de" class="sub">Teamspire – Coach</p><p lang="en" class="sub">Teamspire – Coach</p>
+</div>
+<div class="card" id="sh-ok" hidden>
+<div lang="de"><p style="margin-top:0">Jemand hat dir <span class="k k-uebung">eine Übung</span><span class="k k-einheit">eine Trainingseinheit</span><span class="k k-none">etwas</span> aus Teamspire geschickt. Tippe auf den Knopf, um <span class="k k-uebung">sie</span><span class="k k-einheit">sie</span><span class="k k-none">es</span> in der App zu öffnen.</p><p><a class="btn open-app" href="coachly://teilen">In Teamspire öffnen</a></p><p class="sub" style="font-size:14px">Zum Ansehen brauchst du ein kostenloses Teamspire-Konto. Bist du noch nicht angemeldet, öffnet sich <span class="k k-uebung">die Übung</span><span class="k k-einheit">die Einheit</span><span class="k k-none">der Inhalt</span> nach dem Anmelden oder Registrieren.</p></div><div lang="en"><p style="margin-top:0">Someone sent you <span class="k k-uebung">a drill</span><span class="k k-einheit">a training session</span><span class="k k-none">something</span> from Teamspire. Tap the button to open it in the app.</p><p><a class="btn open-app" href="coachly://teilen">Open in Teamspire</a></p><p class="sub" style="font-size:14px">You need a free Teamspire account to view it. If you are not signed in yet, the <span class="k k-uebung">drill</span><span class="k k-einheit">session</span><span class="k k-none">content</span> opens after you sign in or register.</p></div>
+</div>
+<div class="card" id="sh-desk" hidden style="margin-top:16px">
+<div lang="de"><p style="margin:0">Am Computer? Öffne diesen Link auf deinem iPhone, auf dem Teamspire installiert ist.</p></div><div lang="en"><p style="margin:0">On a computer? Open this link on the iPhone where Teamspire is installed.</p></div>
+</div>
+<div class="card" id="sh-bad" hidden>
+<div lang="de"><p style="margin:0">Dieser Link ist unvollständig. Bitte die Person, ihn noch einmal aus der App zu teilen.</p></div><div lang="en"><p style="margin:0">This link is incomplete. Ask the person to share it again from the app.</p></div>
+</div>
+<div class="card" style="margin-top:16px">
+<div lang="de"><h2 style="margin-top:0">Noch kein Teamspire?</h2><p>Teamspire ist die App für Trainerinnen und Trainer: Übungen auf der Taktiktafel bauen, Trainingseinheiten planen und Wissen mit der Community teilen. Für iPhone und iPad, mit Apple Watch.</p><p>Du findest die App im App Store unter <strong>„Teamspire - Coach“</strong>.</p><p class="sub" style="font-size:14px">Danach diese Seite noch einmal öffnen und auf „In Teamspire öffnen“ tippen.</p></div><div lang="en"><h2 style="margin-top:0">No Teamspire yet?</h2><p>Teamspire is the app for coaches: build drills on the tactics board, plan training sessions and share know-how with the community. For iPhone and iPad, with Apple Watch.</p><p>You can find the app on the App Store as <strong>“Teamspire - Coach”</strong>.</p><p class="sub" style="font-size:14px">Then open this page again and tap “Open in Teamspire”.</p></div>
+</div>
+<!--scripts-->
+<script>(function(){
+var q;try{q=new URLSearchParams(location.search)}catch(e){q={get:function(){return null}}}
+var kind=q.get('uebung')?'uebung':q.get('einheit')?'einheit':'',id=kind?q.get(kind):'';
+var ok=!!id&&/^[A-Za-z0-9_-]{1,64}$/.test(id);
+var d=document.documentElement;d.setAttribute('data-kind',ok?kind:'');
+document.getElementById(ok?'sh-ok':'sh-bad').hidden=false;
+var mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!mobile)document.getElementById('sh-desk').hidden=false;
+if(!ok)return;
+var target=(q.get('env')==='uat'?'coachly-uat':'coachly')+'://teilen?'+kind+'='+encodeURIComponent(id);
+document.querySelectorAll('.open-app').forEach(function(a){a.href=target});
+})();</script>

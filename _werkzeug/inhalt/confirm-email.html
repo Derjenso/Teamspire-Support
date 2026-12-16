@@ -1,0 +1,60 @@
+<!--meta
+{
+ "path": "confirm-email/",
+ "titleDe": "E-Mail bestätigen – Teamspire",
+ "titleEn": "Confirm your email – Teamspire",
+ "descDe": "Bestätigt die E-Mail-Adresse deines Teamspire-Kontos.",
+ "descEn": "Confirm your email address for Teamspire – Coach.",
+ "nav": ""
+}
+-->
+<!--head-->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!--body-->
+<div class="pagehead">
+<h1 lang="de">E-Mail bestätigen</h1><h1 lang="en">Confirm your email</h1>
+<p lang="de" class="sub">Teamspire – Coach</p><p lang="en" class="sub">Teamspire – Coach</p>
+</div>
+<div class="card" id="cf-check" hidden>
+<div lang="de"><p style="margin:0">Deine E-Mail-Adresse wird bestätigt …</p></div><div lang="en"><p style="margin:0">Confirming your email address …</p></div>
+</div>
+<div class="card" id="cf-ok" hidden>
+<div lang="de"><p style="margin-top:0"><strong>✅ Deine E-Mail-Adresse ist bestätigt.</strong> Du kannst dich jetzt in der App Teamspire mit deiner E-Mail-Adresse und deinem Passwort anmelden.</p><p><a class="btn open-app" href="coachly://confirm-email">Teamspire öffnen und anmelden</a></p><p class="sub" style="font-size:14px">Auf dem iPhone öffnet sich Teamspire gleich von selbst. Am Computer kannst du diese Seite einfach schließen und die App auf dem Handy öffnen.</p></div><div lang="en"><p style="margin-top:0"><strong>✅ Your email address is confirmed.</strong> You can now sign in to the Teamspire app with your email address and password.</p><p><a class="btn open-app" href="coachly://confirm-email">Open Teamspire and sign in</a></p><p class="sub" style="font-size:14px">On your iPhone, Teamspire opens automatically in a moment. On a computer, just close this page and open the app on your phone.</p></div>
+</div>
+<div class="card" id="cf-open" hidden>
+<div lang="de"><p style="margin-top:0">Teamspire sollte sich jetzt öffnen und die Bestätigung abschließen. Falls nicht, tippe auf den Knopf. Öffne diese Seite auf dem iPhone, auf dem Teamspire installiert ist.</p><p><a class="btn open-app" href="coachly://confirm-email">In Teamspire öffnen</a></p></div><div lang="en"><p style="margin-top:0">Teamspire should open now and finish the confirmation. If it doesn’t, tap the button. Open this page on the iPhone where Teamspire is installed.</p><p><a class="btn open-app" href="coachly://confirm-email">Open in Teamspire</a></p></div>
+</div>
+<div class="card" id="cf-part" hidden>
+<div lang="de"><p style="margin:0"><strong>Fast geschafft.</strong> Bitte öffne jetzt auch den Link in der E-Mail an deine andere Adresse. Erst dann gilt die neue E-Mail-Adresse.</p></div><div lang="en"><p style="margin:0"><strong>Almost done.</strong> Please also open the link in the email sent to your other address. Only then does the new email address take effect.</p></div>
+</div>
+<div class="card" id="cf-bad" hidden>
+<div lang="de"><p style="margin-top:0">Dieser Link ist abgelaufen oder wurde schon benutzt. <strong>Hast du schon bestätigt?</strong> Dann melde dich einfach in der App an.</p><p>Sonst tippe in der App bei der Anmeldung auf <span class="path">Bestätigungs-E-Mail erneut senden</span>. Hilfe findest du auf der <a href="../">Support-Seite</a>.</p><p><a class="btn open-app" href="coachly://confirm-email">Teamspire öffnen</a></p></div><div lang="en"><p style="margin-top:0">This link has expired or has already been used. <strong>Already confirmed?</strong> Then just sign in to the app.</p><p>Otherwise tap <span class="path">Resend confirmation email</span> when signing in to the app. Help is on the <a href="../">support page</a>.</p><p><a class="btn open-app" href="coachly://confirm-email">Open Teamspire</a></p></div>
+</div>
+<noscript><div class="card"><div lang="de"><p style="margin:0">Bitte JavaScript aktivieren, damit die Bestätigung klappt.</p></div><div lang="en"><p style="margin:0">Please enable JavaScript to complete the confirmation.</p></div></div></noscript>
+<!--scripts-->
+<script>(function(){
+var SB="https://hseomisqhrybhfthaeff.supabase.co",KEY="sb_publishable_P-zcBaOLCC-dMENr5WiRDg_ziLEVJ5H";
+var src=location.hash.slice(1)||location.search.slice(1),i=src.indexOf('redirect_to='),to=i>=0?src.slice(i+12):'',rest=i>=0?src.slice(0,i):src,p={};
+try{if(/^[a-z]+%3A/i.test(to))to=decodeURIComponent(to)}catch(e){}
+rest.split('&').forEach(function(kv){var j=kv.indexOf('=');if(j>0){try{p[kv.slice(0,j)]=decodeURIComponent(kv.slice(j+1))}catch(e){}}});
+var ENV={dev:{sb:"https://bkfuzciuibaxlhegrmuo.supabase.co",key:"sb_publishable_A7A0zLBhXC_437w-nz6nmQ_BOLfbTm9",app:"coachly"},uat:{sb:"https://tkfphycbdcwbnrzuwier.supabase.co",key:"sb_publishable_JWmDLi-MRO3j92FmbUteWA_Ei81Wcr9",app:"coachly-uat"}},E=Object.prototype.hasOwnProperty.call(ENV,p.env)?ENV[p.env]:null;
+if(E){SB=E.sb;KEY=E.key}
+if(!/^(coachly|coachly-uat|exp|exps):\/\//i.test(to))to=(E?E.app:'coachly')+'://confirm-email';
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+var type=p.type==='email_change'?'email_change':'signup',em=p.email?'&email='+encodeURIComponent(p.email):'';
+var mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function show(id){['cf-check','cf-ok','cf-open','cf-part','cf-bad'].forEach(function(x){document.getElementById(x).hidden=x!==id})}
+function app(q){var t=to+(to.indexOf('?')<0?'?':'&')+q;document.querySelectorAll('.open-app').forEach(function(a){a.href=t});return t}
+function go(t,ms){if(mobile)setTimeout(function(){location.href=t},ms)}
+if(p.done){show('cf-ok');app('confirmed='+type+em);return}
+if(p.error||p.error_code||!p.token_hash){show('cf-bad');app('error=link_invalid&type='+type+em);return}
+show('cf-check');
+fetch(SB+'/auth/v1/verify',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({type:type,token_hash:p.token_hash})})
+.then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,j:j}})})
+.then(function(res){
+if(!res.ok){show('cf-bad');app('error=link_invalid&type='+type+em);return}
+if(type==='email_change'&&!res.j.access_token){show('cf-part');return}
+show('cf-ok');go(app('confirmed='+type+em),700);
+},function(){show('cf-open');var t=app('token_hash='+encodeURIComponent(p.token_hash)+'&type='+type+em);go(t,300)});
+})();</script>
