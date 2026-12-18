@@ -17,7 +17,7 @@ Die erzeugten Dateien (`index.html`, `funktionen/`, `support/` …) werden mit e
 | `inhalt/neuigkeiten.html` | `/neuigkeiten/` (neue Einträge oben einfügen) |
 | `inhalt/support.html` | `/support/` mit Kontakt und FAQ (Suche + Themen) |
 | `inhalt/datenschutz.html`, `nutzungsbedingungen.html`, `impressum.html` | Rechtstexte (aus `legal.ts`, siehe `--legal`) |
-| `inhalt/teilen.html`, `reset-password.html`, `confirm-email.html` | Link-Seiten für die App (geteilte Übungen, Passwort-Link, E-Mail-Bestätigung). Skripte nicht ändern. |
+| `inhalt/teilen.html`, `einladung.html`, `reset-password.html`, `confirm-email.html` | Link-Seiten für die App (geteilte Übungen, Einladung ins Trainerteam, Passwort-Link, E-Mail-Bestätigung). Skripte nicht ändern. |
 | `inhalt/404.html` | Fehlerseite |
 
 Gemeinsames: `build.mjs` (Kopf- und Fußzeile, Einstellungen), `../assets/site.css`, `../assets/site.js`.

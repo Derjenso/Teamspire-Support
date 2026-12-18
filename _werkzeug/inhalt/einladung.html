@@ -1,0 +1,49 @@
+<!--meta
+{
+ "path": "einladung/",
+ "titleDe": "Einladung ins Trainerteam",
+ "titleEn": "Invite to the coaching staff",
+ "descDe": "Einladung in das Trainerteam einer Mannschaft in der App Teamspire – Coach.",
+ "descEn": "Invite to a team’s coaching staff in the Teamspire – Coach app.",
+ "nav": ""
+}
+-->
+<!--head-->
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Teamspire">
+<meta property="og:title" content="Einladung ins Trainerteam · Invite to the coaching staff">
+<meta property="og:description" content="Einladung in der App annehmen · Accept the invite in the app">
+<meta property="og:image" content="{{SITE}}og-image.png">
+<style>.code{font-size:30px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:8px 0}</style>
+<!--body-->
+<div class="pagehead">
+<h1 lang="de">Einladung ins Trainerteam</h1><h1 lang="en">Invite to the coaching staff</h1>
+<p lang="de" class="sub">Teamspire – Coach</p><p lang="en" class="sub">Teamspire – Coach</p>
+</div>
+<div class="card" id="in-ok" hidden>
+<div lang="de"><p style="margin-top:0">Du wurdest in das Trainerteam einer Mannschaft eingeladen. Tippe auf den Knopf, um die Einladung in der App anzunehmen.</p><p class="code invite-code"></p><p><a class="btn open-app" href="coachly://einladung">In Teamspire annehmen</a></p><p class="sub" style="font-size:14px">Bist du noch nicht angemeldet, öffnet sich die Einladung nach dem Anmelden oder Registrieren. Klappt der Knopf nicht, gib den Code in der App ein: Team → Einladungscode eingeben.</p></div><div lang="en"><p style="margin-top:0">You have been invited to a team’s coaching staff. Tap the button to accept the invite in the app.</p><p class="code invite-code"></p><p><a class="btn open-app" href="coachly://einladung">Accept in Teamspire</a></p><p class="sub" style="font-size:14px">If you are not signed in yet, the invite opens after you sign in or register. If the button doesn’t work, enter the code in the app: Team → Enter invite code.</p></div>
+</div>
+<div class="card" id="in-desk" hidden style="margin-top:16px">
+<div lang="de"><p style="margin:0">Am Computer? Öffne diesen Link auf deinem iPhone, auf dem Teamspire installiert ist.</p></div><div lang="en"><p style="margin:0">On a computer? Open this link on the iPhone where Teamspire is installed.</p></div>
+</div>
+<div class="card" id="in-bad" hidden>
+<div lang="de"><p style="margin:0">Dieser Link ist unvollständig. Bitte um eine neue Einladung aus der App.</p></div><div lang="en"><p style="margin:0">This link is incomplete. Ask for a new invite from the app.</p></div>
+</div>
+<div class="card" style="margin-top:16px">
+<div lang="de"><h2 style="margin-top:0">Noch kein Teamspire?</h2><p>Teamspire ist die App für Trainerinnen und Trainer: Kader, Trainingstermine und Spiele gemeinsam im Trainerteam planen. Für iPhone und iPad, mit Apple Watch.</p><p>Du findest die App im App Store unter <strong>„Teamspire - Coach“</strong>.</p><p class="sub" style="font-size:14px">Danach diese Seite noch einmal öffnen und auf „In Teamspire annehmen“ tippen. Die Einladung gilt 7 Tage.</p></div><div lang="en"><h2 style="margin-top:0">No Teamspire yet?</h2><p>Teamspire is the app for coaches: plan the squad, training sessions and matches together as a coaching staff. For iPhone and iPad, with Apple Watch.</p><p>You can find the app on the App Store as <strong>“Teamspire - Coach”</strong>.</p><p class="sub" style="font-size:14px">Then open this page again and tap “Accept in Teamspire”. The invite is valid for 7 days.</p></div>
+</div>
+<!--scripts-->
+<script>(function(){
+var q;try{q=new URLSearchParams(location.search)}catch(e){q={get:function(){return null}}}
+var raw=String(q.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+var ok=/^[A-Z0-9]{8}$/.test(raw),code=ok?raw.slice(0,4)+'-'+raw.slice(4):'';
+document.getElementById(ok?'in-ok':'in-bad').hidden=false;
+var mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!mobile)document.getElementById('in-desk').hidden=false;
+if(!ok)return;
+document.querySelectorAll('.invite-code').forEach(function(p){p.textContent=code});
+var target=(q.get('env')==='uat'?'coachly-uat':'coachly')+'://einladung?code='+encodeURIComponent(code);
+document.querySelectorAll('.open-app').forEach(function(a){a.href=target});
+})();</script>

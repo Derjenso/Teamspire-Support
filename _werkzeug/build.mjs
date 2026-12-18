@@ -246,6 +246,7 @@ const PAGES = [
   ['nutzungsbedingungen.html', 'nutzungsbedingungen/', { mainClass: 'page' }],
   ['impressum.html', 'impressum/', { mainClass: 'page' }],
   ['teilen.html', 'teilen/', { mainClass: 'page' }],
+  ['einladung.html', 'einladung/', { mainClass: 'page' }],
   ['reset-password.html', 'reset-password/', { mainClass: 'page' }],
   ['confirm-email.html', 'confirm-email/', { mainClass: 'page' }],
 ];
