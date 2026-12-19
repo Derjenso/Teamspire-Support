@@ -37,14 +37,15 @@ Gemeinsames: `build.mjs` (Kopf- und Fußzeile, Einstellungen), `../assets/site.c
 - `APP_STORE_URL`: nach dem Start den App-Store-Link eintragen (`https://apps.apple.com/de/app/id<Apple-ID>`, Apple-ID steht in App Store Connect unter App-Informationen). Leer = Knopf zeigt „Im App Store suchen: Teamspire - Coach“.
 - `LAUNCH`, `PAID`: Zeitpunkte für die Umschaltung.
 
-## Domain-Umzug auf www.teamspireapp.de
+## Domain www.teamspire.de
 
-Hauptadresse ist **www.teamspireapp.de**, `teamspireapp.de` ohne www leitet dorthin weiter (macht GitHub automatisch). Die E-Mail-Adressen bleiben @teamspire.de. Reihenfolge einhalten, sonst ist die Seite (auch die Support-URL im App Store) kurz nicht erreichbar.
+Hauptadresse ist **www.teamspire.de**, `teamspire.de` ohne www leitet dorthin weiter (macht GitHub automatisch). Die E-Mail-Adressen bleiben @teamspire.de. Reihenfolge einhalten, sonst ist die Seite (auch die Support-URL im App Store) kurz nicht erreichbar.
 
-1. **Strato (Jens):** Domainverwaltung → teamspireapp.de → DNS-Verwaltung.
+1. **Strato (Jens):** Domainverwaltung → teamspire.de → DNS-Verwaltung.
    - Subdomain `www` anlegen und als **CNAME** auf `derjenso.github.io` setzen.
    - **A-Record** der Domain auf `185.199.108.153` (lässt Strato mehrere zu, zusätzlich `185.199.109.153`, `185.199.110.153`, `185.199.111.153`). Einen AAAA-Record entfernen oder auf `2606:50c0:8000::153` setzen.
-2. Warten, bis die Einträge sichtbar sind (`nslookup www.teamspireapp.de` zeigt derjenso.github.io / 185.199.x.153; meist unter 1 Stunde, bis 24 h).
-3. **Claude:** PR mit Datei `CNAME` (`www.teamspireapp.de`) und `SITE = 'https://www.teamspireapp.de/'` mergen. Damit trägt GitHub Pages die Domain selbst ein. Danach unter Settings → Pages „Enforce HTTPS“ anhaken, sobald das Zertifikat da ist (Jens, falls Claude keinen Zugriff hat).
-4. Alte Adressen leiten danach von selbst weiter: `derjenso.github.io/Teamspire-Support/…` → `www.teamspireapp.de/…` (GitHub), `derjenso.github.io/Coachly-Support/…` über das Weiterleitungs-Repo und dann weiter.
-5. **Danach umstellen (alte Adressen leiten weiter):** App Store Connect Support-URL `https://www.teamspireapp.de/support/`, Marketing-URL `https://www.teamspireapp.de/`, Datenschutz-URL `https://www.teamspireapp.de/datenschutz/` (EN `/privacy/`); Supabase Site URL + Redirect URLs; in der App `SHARE_PAGE` (share.ts) und die Mail-Vorlagen.
+2. Warten, bis die Einträge sichtbar sind (`nslookup www.teamspire.de` zeigt derjenso.github.io / 185.199.x.153; meist unter 1 Stunde, bis 24 h).
+3. **Claude:** PR mit Datei `CNAME` (`www.teamspire.de`) und `SITE = 'https://www.teamspire.de/'` mergen. Damit trägt GitHub Pages die Domain selbst ein. Danach unter Settings → Pages „Enforce HTTPS“ anhaken, sobald das Zertifikat da ist (Jens, falls Claude keinen Zugriff hat).
+4. Alte Adressen leiten danach von selbst weiter: `derjenso.github.io/Teamspire-Support/…` → `www.teamspire.de/…` (GitHub), `derjenso.github.io/Coachly-Support/…` über das Weiterleitungs-Repo und dann weiter.
+5. **Danach umstellen (alte Adressen leiten weiter):** App Store Connect Support-URL `https://www.teamspire.de/support/`, Marketing-URL `https://www.teamspire.de/`, Datenschutz-URL `https://www.teamspire.de/datenschutz/` (EN `/privacy/`); Supabase Site URL + Redirect URLs; in der App `SHARE_PAGE` (share.ts) und die Mail-Vorlagen.
+6. **teamspireapp.de (auch registriert, 19.12.):** nicht bei GitHub eintragen (Pages kennt nur eine Domain), sondern bei Strato als Weiterleitung auf `https://www.teamspire.de/` einrichten.

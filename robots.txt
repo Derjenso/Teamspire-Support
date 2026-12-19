@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://www.teamspireapp.de/sitemap.xml
+Sitemap: https://www.teamspire.de/sitemap.xml

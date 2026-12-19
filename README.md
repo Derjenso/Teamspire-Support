@@ -2,7 +2,7 @@
 
 Öffentliche Webseite der App **Teamspire – Coach** (GitHub Pages), zweisprachig Deutsch/Englisch: Startseite mit animierter App-Vorschau, Funktionen, Abos, Neuigkeiten, Support/FAQ und Rechtliches.
 
-Adresse: **https://www.teamspireapp.de/** (vorher https://derjenso.github.io/Teamspire-Support/, leitet weiter; Umzug siehe `_werkzeug/LIESMICH.md`).
+Adresse: **https://www.teamspire.de/** (vorher https://derjenso.github.io/Teamspire-Support/, leitet weiter; Umzug siehe `_werkzeug/LIESMICH.md`).
 
 Die alte Adresse `https://derjenso.github.io/Coachly-Support/` leitet über das Repo `Derjenso/Coachly-Support` (dort nur noch Weiterleitungen) auf dieselbe Seite hier weiter, inklusive `?…` und `#…` (Passwort-/Bestätigungslinks, geteilte Übungen).
 
