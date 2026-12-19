@@ -17,7 +17,7 @@ Die erzeugten Dateien (`index.html`, `funktionen/`, `support/` …) werden mit e
 | `inhalt/neuigkeiten.html` | `/neuigkeiten/` (neue Einträge oben einfügen) |
 | `inhalt/support.html` | `/support/` mit Kontakt und FAQ (Suche + Themen) |
 | `inhalt/datenschutz.html`, `nutzungsbedingungen.html`, `impressum.html` | Rechtstexte (aus `legal.ts`, siehe `--legal`) |
-| `inhalt/teilen.html`, `reset-password.html`, `confirm-email.html` | Link-Seiten für die App (geteilte Übungen, Passwort-Link, E-Mail-Bestätigung). Skripte nicht ändern. |
+| `inhalt/teilen.html`, `einladung.html`, `reset-password.html`, `confirm-email.html` | Link-Seiten für die App (geteilte Übungen, Einladung ins Trainerteam, Passwort-Link, E-Mail-Bestätigung). Skripte nicht ändern. |
 | `inhalt/404.html` | Fehlerseite |
 
 Gemeinsames: `build.mjs` (Kopf- und Fußzeile, Einstellungen), `../assets/site.css`, `../assets/site.js`.
@@ -28,7 +28,7 @@ Gemeinsames: `build.mjs` (Kopf- und Fußzeile, Einstellungen), `../assets/site.c
 - Links innerhalb der Seite mit `{{ROOT}}` beginnen (`{{ROOT}}support/`), Bilder mit `{{IMG}}`.
 - Neue FAQ: `<details id="kurzer-name" data-cat="…">` in `support.html`. Themen: `allgemein`, `konto`, `abo`, `training`, `spieltag`, `geraete`, `community`, `daten`. Die `id` ist der Sprunglink (`support/#kurzer-name`), bestehende ids nicht ändern.
 - Nur Funktionen nennen, die es in der App gibt. Keine Preise vor der Bezahlstart-Ankündigung, keine Superlative.
-- Zeitabhängiges: `data-ph="pre"` (vor dem Start 23.12.2026), `data-ph="free"` (23.12.–22.01.), `data-ph="paid"` (ab 23.01.2027), auch kombiniert (`data-ph="pre free"`). Die Seite schaltet nach Datum selbst um. Vorschau eines Zustands: `?phase=pre|free|paid` an die Adresse hängen.
+- Zeitabhängiges: `data-ph="pre"` (vor dem Start 23.12.2026), `data-ph="free"` (23.12.–07.01., Abschluss = 1 Monat gratis), `data-ph="paid"` (ab 08.01.2027, 2 Wochen gratis), auch kombiniert (`data-ph="pre free"`). Die Seite schaltet nach Datum selbst um. Vorschau eines Zustands: `?phase=pre|free|paid` an die Adresse hängen.
 - Bilder: echte App-Bildschirme im Telefonrahmen aus `teamspire/marketing/_werkzeug/assets/ph_*.png`, Hintergrund per `cut.py`-Verfahren freigestellt, als WebP mit 640 px Breite in `assets/img/`.
 
 ## Einstellungen oben in `build.mjs`

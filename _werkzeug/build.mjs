@@ -26,8 +26,8 @@ const INHALT = path.join(HERE, 'inhalt');
 const SITE = 'https://www.teamspire.de/';
 /** Start im App Store (Europe/Berlin). Vorher zeigt die Seite den Countdown. */
 const LAUNCH = '2026-12-23T00:00:00+01:00';
-/** Ab hier kostenpflichtig: Hinweise „zum Start kostenlos“ verschwinden von selbst. */
-const PAID = '2027-01-23T00:00:00+01:00';
+/** Ab hier gilt die normale Gratiszeit (2 Wochen) statt „Zum Start 1 Monat gratis“ (Abschluss bis 07.01.2027). */
+const PAID = '2027-01-08T00:00:00+01:00';
 /** App-Store-Link, z. B. 'https://apps.apple.com/de/app/id1234567890' (Apple-ID aus App Store Connect). Leer = kein Link. */
 const APP_STORE_URL = '';
 const CONTACT = 'support@teamspire.de';
@@ -246,6 +246,7 @@ const PAGES = [
   ['nutzungsbedingungen.html', 'nutzungsbedingungen/', { mainClass: 'page' }],
   ['impressum.html', 'impressum/', { mainClass: 'page' }],
   ['teilen.html', 'teilen/', { mainClass: 'page' }],
+  ['einladung.html', 'einladung/', { mainClass: 'page' }],
   ['reset-password.html', 'reset-password/', { mainClass: 'page' }],
   ['confirm-email.html', 'confirm-email/', { mainClass: 'page' }],
 ];
