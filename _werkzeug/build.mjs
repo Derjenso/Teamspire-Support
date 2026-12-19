@@ -6,9 +6,9 @@
 //                                                  Impressum aus der App (src/data/legal.ts) übernehmen
 //
 // Nichts installieren nötig (nur Node ≥ 18). Ausgabe landet direkt im Repo-Ordner, den GitHub Pages
-// ausliefert. Alle Links sind relativ, die Seite läuft also unter https://derjenso.github.io/Teamspire-Support/
-// genauso wie unter der eigenen Domain. Beim Domain-Umzug nur SITE unten ändern (für Vorschaubilder,
-// canonical und sitemap.xml) und die Datei CNAME anlegen – siehe _werkzeug/LIESMICH.md.
+// ausliefert. Alle Links sind relativ, die Seite läuft also unter der eigenen Domain https://www.teamspire.de/
+// genauso wie unter https://derjenso.github.io/Teamspire-Support/ (leitet nach dem Umzug weiter). SITE unten bestimmt Vorschaubilder, canonical,
+// sitemap.xml und die Links der 404-Seite – siehe _werkzeug/LIESMICH.md.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,8 +22,8 @@ const INHALT = path.join(HERE, 'inhalt');
 // ---------------------------------------------------------------------------------------------
 // Einstellungen
 // ---------------------------------------------------------------------------------------------
-/** Volle Adresse der Seite mit / am Ende. Nach dem Domain-Umzug: 'https://teamspire.de/'. */
-const SITE = 'https://derjenso.github.io/Teamspire-Support/';
+/** Volle Adresse der Seite mit / am Ende (eigene Domain seit dem Umzug, Datei CNAME im Repo). */
+const SITE = 'https://www.teamspire.de/';
 /** Start im App Store (Europe/Berlin). Vorher zeigt die Seite den Countdown. */
 const LAUNCH = '2026-12-23T00:00:00+01:00';
 /** Ab hier gilt die normale Gratiszeit (2 Wochen) statt „Zum Start 1 Monat gratis“ (Abschluss bis 07.01.2027). */
