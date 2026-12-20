@@ -311,3 +311,38 @@ footer.site .brand{margin-bottom:10px}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* ---------- Teamspire – Player (/player/) ---------- */
+.hero.player{background:
+  radial-gradient(800px 480px at 80% 30%,rgba(60,232,122,.15),transparent 60%),
+  radial-gradient(640px 460px at 60% 80%,rgba(92,200,255,.10),transparent 60%),
+  linear-gradient(180deg,var(--night) 0%,var(--bg) 100%)}
+.duo{position:relative;display:flex;justify-content:center;align-items:flex-start;min-height:560px}
+.duo img{width:min(270px,40vw);flex:none;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55))}
+.duo img:first-child{transform:rotate(-4deg) translate(24px,40px);opacity:.92}
+.duo img:last-child{transform:rotate(3deg) translate(-24px,0);position:relative}
+.link{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center}
+.link .side{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:22px}
+.link .side h3{display:flex;align-items:center;gap:10px}
+.link .side h3 img{width:30px;height:30px}
+.link .side ul{margin:12px 0 0;padding-left:18px;color:var(--muted)}
+.link .mid{display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:14px;font-weight:600;text-align:center}
+.link .mid>span{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.link .mid svg{width:16px;height:16px;color:var(--accent)}
+.link .code{font-size:13px;color:var(--faint);margin:0}
+ul.ticks.cols2{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+/* Hinweis auf Player (Startseite, Funktionen) */
+.teaser{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;border-radius:22px;border:1px solid rgba(92,200,255,.28);background:radial-gradient(600px 260px at 90% 0%,rgba(92,200,255,.14),transparent 60%),var(--surface);padding:26px 30px}
+.teaser img{width:64px;height:64px}
+.teaser h2{font-size:clamp(22px,2.4vw,28px)}
+.teaser p{margin:6px 0 0;color:var(--muted)}
+@media (max-width:860px){
+  .link{grid-template-columns:minmax(0,1fr)}
+  .link .mid{display:flex;justify-content:center;flex-wrap:wrap}
+  .teaser{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px}
+}
+@media (max-width:640px){
+  .duo{min-height:0}
+  .duo img:first-child{display:none}
+  .duo img:last-child{transform:none;width:min(270px,72vw)}
+}

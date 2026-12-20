@@ -1,0 +1,207 @@
+<!--meta
+{
+ "path": "player/",
+ "nav": "player",
+ "titleDe": "Teamspire – Player: die App für die ganze Mannschaft",
+ "titleEn": "Teamspire – Player: the app for your whole team",
+ "descDe": "Termine, Zusagen, Kabine, Teamkasse und Dienstplan an einem Ort. Teamspire – Player für die ganze Mannschaft, bald im App Store.",
+ "descEn": "Events, responses, team chat, cash box and duty rota in one place. Teamspire – Player for your whole team, coming soon to the App Store."
+}
+-->
+<!--head-->
+<script>(function(){var d=document.documentElement,t=Date.parse('{{PLAYER_LAUNCH}}'),s='soon',q;try{q=new URLSearchParams(location.search).get('player')}catch(e){}
+if(t&&Date.now()>=t)s='live';if(q==='soon'||q==='live')s=q;d.setAttribute('data-player',s);})();</script>
+<style>html:not([data-player="live"]) [data-pl="live"],html[data-player="live"] [data-pl="soon"]{display:none!important}</style>
+<!--body-->
+<section class="hero player">
+<div class="wrap">
+<div>
+<p class="launch-pill" data-pl="soon"><b lang="de">Bald</b><b lang="en">Soon</b><span lang="de">Teamspire – Player kommt in den App Store</span><span lang="en">Teamspire – Player is coming to the App Store</span></p>
+<p class="launch-pill" data-pl="live"><b lang="de">Neu</b><b lang="en">New</b><span lang="de">Jetzt im App Store</span><span lang="en">Now on the App Store</span></p>
+<h1 lang="de">Die App für deine <span class="g">ganze Mannschaft.</span></h1>
+<h1 lang="en">The app for your <span class="g">whole team.</span></h1>
+<p class="lead" lang="de">Termine, Zusagen, Kabine, Teamkasse und Dienstplan an einem Ort. Statt fünf Gruppen-Chats, Strichlisten und Zetteln an der Kabinentür.</p>
+<p class="lead" lang="en">Events, responses, team chat, cash box and duty rota in one place. Instead of five group chats, tally sheets and notes on the dressing-room door.</p>
+<div class="actions">{{PLAYER_STORE}}<a class="btn ghost" href="#funktionen"><span lang="de">Was die App kann</span><span lang="en">What it does</span></a></div>
+<p class="free" data-pl="soon"><span lang="de"><strong>Für iPhone, auf Deutsch und Englisch.</strong> Folge <a href="https://www.instagram.com/teamspireapp/" rel="noopener">@teamspireapp</a>, dann erfährst du als Erstes vom Start.</span><span lang="en"><strong>For iPhone, in German and English.</strong> Follow <a href="https://www.instagram.com/teamspireapp/" rel="noopener">@teamspireapp</a> to hear first when it launches.</span></p>
+<p class="free" data-pl="live"><span lang="de"><strong>Für iPhone, auf Deutsch und Englisch.</strong> Mannschaft anlegen, Code teilen, fertig.</span><span lang="en"><strong>For iPhone, in German and English.</strong> Create your team, share the code, done.</span></p>
+</div>
+<div class="duo"><img src="{{IMG}}player-kabine.webp" alt="" width="640" height="1372"><img src="{{IMG}}player-termine.webp" alt="Termine in Teamspire – Player" width="640" height="1372"></div>
+</div>
+</section>
+
+<div class="facts"><ul>
+<li><b>4</b><span lang="de">Bereiche: Termine, Kabine, Kasse, Team</span><span lang="en">areas: events, chat, cash box, team</span></li>
+<li><b>6</b><span lang="de">Rollen vom Spieler bis zum Kassenwart</span><span lang="en">roles from player to treasurer</span></li>
+<li><b lang="de">Eltern</b><b lang="en">Parents</b><span lang="de">Kinder als Profil, ohne Chat</span><span lang="en">children as profiles, no chat</span></li>
+<li><b lang="de">Keine</b><b lang="en">No</b><span lang="de">Werbung, kein Tracking</span><span lang="en">ads, no tracking</span></li>
+<li><b>DE · EN</b><span lang="de">nach Handysprache</span><span lang="en">follows your phone</span></li>
+</ul></div>
+
+<section class="block" id="funktionen">
+<div class="wrap">
+<div class="center reveal" style="margin-bottom:72px">
+<p class="kicker" lang="de">Für alle im Team</p><p class="kicker" lang="en">For everyone on the team</p>
+<h2 lang="de">Vom Training bis zur <span class="g">Trikotwäsche</span></h2><h2 lang="en">From training to <span class="g">kit washing</span></h2>
+<p class="lead" lang="de">Teamspire – Coach ist das Trainerbüro. Teamspire – Player ist die App für alle anderen: Spieler, Kapitän, Kassenwart, Betreuer und Eltern.</p>
+<p class="lead" lang="en">Teamspire – Coach is the coaching office. Teamspire – Player is the app for everyone else: players, captain, treasurer, team manager and parents.</p>
+</div>
+
+<div class="feature reveal" id="termine">
+<div>
+<p class="kicker" lang="de">Termine</p><p class="kicker" lang="en">Events</p>
+<h2 lang="de">Zusagen mit <span class="g">einem Tipp</span></h2><h2 lang="en">Respond with <span class="g">one tap</span></h2>
+<ul class="ticks">
+<li lang="de">Training, Spiel und Termine mit Treffpunkt, Ort und Gegner</li><li lang="en">Training, matches and events with meeting point, location and opponent</li>
+<li lang="de">Zusagen, absagen oder „Unsicher“, direkt aus der Mitteilung</li><li lang="en">In, out or maybe, right from the notification</li>
+<li lang="de">Sofort sehen, wer dabei ist, mit Mindest-Zusagen und Erinnerung</li><li lang="en">See who’s in at a glance, with minimum numbers and reminders</li>
+<li lang="de">Wöchentliche Serien mit Antwortfrist, Kalender-Abo fürs Handy</li><li lang="en">Weekly series with a response deadline, calendar feed for your phone</li>
+</ul>
+</div>
+<div class="shots"><div class="glow"></div><div class="shot"><img src="{{IMG}}player-termine.webp" alt="" loading="lazy"></div><div class="shot"><img src="{{IMG}}player-detail.webp" alt="" loading="lazy"></div></div>
+</div>
+
+<div class="feature flip reveal" id="spieltag">
+<div>
+<p class="kicker" lang="de">Spieltag</p><p class="kicker" lang="en">Match day</p>
+<h2 lang="de">Kader, Treffpunkt und <span class="g">Fahrgemeinschaft</span></h2><h2 lang="en">Squad, meeting point and <span class="g">car pool</span></h2>
+<ul class="ticks">
+<li lang="de">Nominierung mit Ablauf und Uhrzeiten, als Push-Mitteilung</li><li lang="en">Squad selection with schedule and times, as a push notification</li>
+<li lang="de">Fahrt anbieten oder mitfahren, auch fürs eigene Kind</li><li lang="en">Offer a ride or hop in, for your child too</li>
+<li lang="de">Spieltag auf dem Sperrbildschirm und als Widget</li><li lang="en">Match day on the Lock Screen and as a widget</li>
+</ul>
+</div>
+<div class="shots"><div class="glow"></div><div class="shot"><img src="{{IMG}}player-spieltag.webp" alt="" loading="lazy"></div></div>
+</div>
+
+<div class="feature kabine reveal" id="kabine">
+<div>
+<p class="kicker" lang="de">Kabine</p><p class="kicker" lang="en">Locker room</p>
+<h2 lang="de">Ein Chat für die <span class="g">ganze Mannschaft</span></h2><h2 lang="en">One chat for the <span class="g">whole team</span></h2>
+<ul class="ticks">
+<li lang="de">Nachrichten, Fotos, Reaktionen und Umfragen</li><li lang="en">Messages, photos, reactions and polls</li>
+<li lang="de">Ankündigungen bleiben oben angeheftet</li><li lang="en">Announcements stay pinned at the top</li>
+<li lang="de">Der Kader des Trainers kommt als eigene Karte in die Kabine</li><li lang="en">The coach’s squad arrives as its own card in the chat</li>
+<li lang="de">Melden und Blockieren, Nachrichten nach 12 Monaten gelöscht</li><li lang="en">Report and block, messages deleted after 12 months</li>
+</ul>
+</div>
+<div class="shots"><div class="glow"></div><div class="shot"><img src="{{IMG}}player-kabine.webp" alt="" loading="lazy"></div></div>
+</div>
+
+<div class="feature flip reveal" id="kasse">
+<div>
+<p class="kicker" lang="de">Teamkasse</p><p class="kicker" lang="en">Cash box</p>
+<h2 lang="de">Strafen und Beiträge <span class="g">ohne Strichliste</span></h2><h2 lang="en">Fines and fees <span class="g">without the tally sheet</span></h2>
+<ul class="ticks">
+<li lang="de">„Mein Stand“ zeigt, was offen ist und wie du bezahlst</li><li lang="en">“My balance” shows what’s open and how to pay</li>
+<li lang="de">Strafenkatalog, Monatsbeiträge automatisch, Raten möglich</li><li lang="en">Fines list, automatic monthly fees, instalments possible</li>
+<li lang="de">Belege als Foto, Auswertung nach Kategorie, Export</li><li lang="en">Receipts as photos, insights by category, export</li>
+</ul>
+<p class="sub" style="margin-top:14px;font-size:15px" lang="de">Die Teamkasse ist ein Kassenbuch. Bezahlt wird wie gewohnt per PayPal, Überweisung oder bar.</p>
+<p class="sub" style="margin-top:14px;font-size:15px" lang="en">The cash box is a ledger. You pay as usual by PayPal, bank transfer or cash.</p>
+</div>
+<div class="shots"><div class="glow"></div><div class="shot"><img src="{{IMG}}player-kasse.webp" alt="" loading="lazy"></div></div>
+</div>
+
+<div class="feature reveal" id="dienstplan">
+<div>
+<p class="kicker" lang="de">Dienstplan</p><p class="kicker" lang="en">Duty rota</p>
+<h2 lang="de">Wer wäscht diese Woche <span class="g">die Trikots?</span></h2><h2 lang="en">Whose turn is it to <span class="g">wash the kit?</span></h2>
+<ul class="ticks">
+<li lang="de">Dienste einmal für die ganze Saison verteilen: wöchentlich, je Termin oder monatlich</li><li lang="en">Plan duties once for the whole season: weekly, per event or monthly</li>
+<li lang="de">Pausen und Abwesenheiten werden übersprungen</li><li lang="en">Breaks and absences are skipped</li>
+<li lang="de">Tauschbörse: tauschen, abgeben oder nur einen Tag vertreten lassen</li><li lang="en">Swap market: swap, hand over or get cover for a single day</li>
+<li lang="de">„Meine Saison“ zeigt alle deine Einsätze auf einen Blick</li><li lang="en">“My season” shows all your turns at a glance</li>
+</ul>
+</div>
+<div class="shots"><div class="glow"></div><div class="shot"><img src="{{IMG}}player-dienst.webp" alt="" loading="lazy"></div></div>
+</div>
+</div>
+</section>
+
+<section class="block alt" id="rollen">
+<div class="wrap">
+<div class="center reveal" style="margin-bottom:48px">
+<p class="kicker" lang="de">Rollen</p><p class="kicker" lang="en">Roles</p>
+<h2 lang="de">Jede Rolle sieht, was sie braucht</h2><h2 lang="en">Every role sees what it needs</h2>
+</div>
+<div class="grid c3 reveal">
+<div class="tile"><h3 lang="de">Spieler</h3><h3 lang="en">Player</h3><p lang="de">Zu- und absagen, Kabine, eigener Kassenstand, Dienste tauschen.</p><p lang="en">Respond, chat, your own balance, swap duties.</p></div>
+<div class="tile"><h3 lang="de">Kapitän und Betreuer</h3><h3 lang="en">Captain and team manager</h3><p lang="de">Termine und Serien anlegen, für andere zusagen, Fahrten organisieren.</p><p lang="en">Create events and series, respond for others, organise rides.</p></div>
+<div class="tile"><h3 lang="de">Kassenwart</h3><h3 lang="en">Treasurer</h3><p lang="de">Strafen, Beiträge und Ausgaben buchen, Zahlungen bestätigen, exportieren.</p><p lang="en">Book fines, fees and expenses, confirm payments, export.</p></div>
+<div class="tile"><h3 lang="de">Team-Admin</h3><h3 lang="en">Team admin</h3><p lang="de">Mitglieder einladen, Rollen vergeben, Dienstpläne für die Saison anlegen.</p><p lang="en">Invite members, assign roles, set up season duty rotas.</p></div>
+<div class="tile"><h3 lang="de">Eltern</h3><h3 lang="en">Parents</h3><p lang="de">Kinder als Profil anmelden, für sie antworten, ihren Stand sehen. Kinder haben keinen Chat.</p><p lang="en">Add children as profiles, respond for them, see their balance. Children have no chat.</p></div>
+<div class="tile"><h3 lang="de">Mehrere Teams</h3><h3 lang="en">Several teams</h3><p lang="de">Erste Mannschaft, Alte Herren und die Mannschaft vom Kind: alles in einer App.</p><p lang="en">First team, veterans and your kid’s team: all in one app.</p></div>
+</div>
+</div>
+</section>
+
+<section class="block" id="coach">
+<div class="wrap">
+<div class="center reveal" style="margin-bottom:48px">
+<p class="kicker" lang="de">Perfekt mit Teamspire – Coach</p><p class="kicker" lang="en">Perfect with Teamspire – Coach</p>
+<h2 lang="de">Der Plan des Trainers, <span class="g">direkt in der Mannschaft</span></h2><h2 lang="en">The coach’s plan, <span class="g">straight to the team</span></h2>
+<p class="lead" lang="de">Nutzt euer Trainer Teamspire – Coach, koppelt ihr die Mannschaft einmal per Code. Danach läuft alles von allein.</p>
+<p class="lead" lang="en">If your coach uses Teamspire – Coach, link your team once with a code. After that, everything flows by itself.</p>
+</div>
+<div class="link reveal">
+<div class="side"><h3><img src="{{IMG}}logo.svg" alt="" width="30" height="30">Teamspire – Coach</h3><ul>
+<li lang="de">Trainings und Spiele planen</li><li lang="en">Plan training and matches</li>
+<li lang="de">Kader nominieren</li><li lang="en">Select the squad</li>
+<li lang="de">Ankündigung „Ans Team“</li><li lang="en">“To the team” announcements</li></ul></div>
+<div class="mid">
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span lang="de">Termine und Kader</span><span lang="en">Events and squad</span></span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span lang="de">Zu- und Absagen</span><span lang="en">Responses</span></span>
+<p class="code" lang="de">einmal koppeln per Code</p><p class="code" lang="en">link once with a code</p>
+</div>
+<div class="side"><h3><img src="{{IMG}}logo.svg" alt="" width="30" height="30">Teamspire – Player</h3><ul>
+<li lang="de">Termine kommen automatisch</li><li lang="en">Events arrive automatically</li>
+<li lang="de">Kader als Karte in der Kabine</li><li lang="en">Squad as a card in the chat</li>
+<li lang="de">Zusagen landen sofort beim Trainer</li><li lang="en">Responses reach the coach instantly</li></ul></div>
+</div>
+<p class="center" style="margin-top:28px"><a class="more" href="{{ROOT}}funktionen/"><span lang="de">Mehr zu Teamspire – Coach</span><span lang="en">More about Teamspire – Coach</span> →</a></p>
+</div>
+</section>
+
+<section class="block alt" id="datenschutz">
+<div class="wrap narrow">
+<div class="center reveal" style="margin-bottom:36px">
+<p class="kicker" lang="de">Datenschutz</p><p class="kicker" lang="en">Privacy</p>
+<h2 lang="de">Daten der Mannschaft bleiben in der Mannschaft</h2><h2 lang="en">Team data stays with the team</h2>
+</div>
+<ul class="ticks cols2 reveal">
+<li lang="de">Keine Werbung, kein Tracking</li><li lang="en">No ads, no tracking</li>
+<li lang="de">Absagegründe nur neutral, keine Gesundheitsangaben</li><li lang="en">Only neutral reasons, no health information</li>
+<li lang="de">Konten ab 16, Kinder nur als Profil im Elternkonto</li><li lang="en">Accounts from 16, children only as profiles in a parent’s account</li>
+<li lang="de">Zusatzangaben freiwillig und einzeln sichtbar schaltbar</li><li lang="en">Extra details optional, visibility set one by one</li>
+<li lang="de">Daten auf Servern in Frankfurt am Main</li><li lang="en">Data stored on servers in Frankfurt, Germany</li>
+<li lang="de">Konto und Daten jederzeit in der App löschen oder exportieren</li><li lang="en">Delete or export your account and data in the app at any time</li>
+</ul>
+</div>
+</section>
+
+<section class="block">
+<div class="wrap narrow">
+<div class="center reveal" style="margin-bottom:32px">
+<h2 lang="de">Häufige Fragen</h2><h2 lang="en">Frequently asked questions</h2>
+</div>
+<div class="reveal">
+<details id="player-wann" data-pl="soon"><summary><span lang="de">Wann kommt die App?</span><span lang="en">When is it coming?</span></summary><div class="a"><p lang="de">Teamspire – Player erscheint nach Teamspire – Coach im App Store. Den Termin geben wir hier und auf Instagram bekannt.</p><p lang="en">Teamspire – Player follows Teamspire – Coach on the App Store. We will announce the date here and on Instagram.</p></div></details>
+<details id="player-coach"><summary><span lang="de">Braucht mein Trainer Teamspire – Coach?</span><span lang="en">Does my coach need Teamspire – Coach?</span></summary><div class="a"><p lang="de">Nein. Player funktioniert allein. Mit Coach kommen Termine und Kader zusätzlich direkt aus der Planung des Trainers.</p><p lang="en">No. Player works on its own. With Coach, events and squads also come straight from the coach’s planning.</p></div></details>
+<details id="player-preis"><summary><span lang="de">Was kostet die App?</span><span lang="en">What does it cost?</span></summary><div class="a"><p lang="de">Die Preise stehen zum Start fest und erscheinen dann hier.</p><p lang="en">Pricing will be set at launch and shown here.</p></div></details>
+<details id="player-android"><summary><span lang="de">Gibt es die App für Android?</span><span lang="en">Is there an Android version?</span></summary><div class="a"><p lang="de">Zum Start gibt es Teamspire – Player für das iPhone. Android ist geplant.</p><p lang="en">At launch Teamspire – Player is available for iPhone. Android is planned.</p></div></details>
+<details id="player-alter"><summary><span lang="de">Ab welchem Alter?</span><span lang="en">From what age?</span></summary><div class="a"><p lang="de">Eigene Konten gibt es ab 16 Jahren. Jüngere Spieler meldet ein Elternteil als Kinderprofil an, ohne Chat.</p><p lang="en">Own accounts are from 16. Younger players are added by a parent as a child profile, without chat.</p></div></details>
+</div>
+</div>
+</section>
+
+<section class="final">
+<div class="wrap">
+<img class="logo" src="{{IMG}}logo.svg" alt="" width="84" height="84">
+<h2 data-pl="soon"><span lang="de">Bald in deiner <span class="g">Kabine.</span></span><span lang="en">Coming soon to your <span class="g">dressing room.</span></span></h2>
+<h2 data-pl="live"><span lang="de">Hol deine <span class="g">Mannschaft</span> dazu.</span><span lang="en">Bring your <span class="g">team</span> along.</span></h2>
+<p class="lead" data-pl="soon"><span lang="de">Auf Instagram zeigen wir vorher schon, wie es aussieht.</span><span lang="en">On Instagram we’ll show you what it looks like before then.</span></p>
+<div class="actions">{{PLAYER_STORE}}<a class="btn ghost" href="https://www.instagram.com/teamspireapp/" rel="noopener">@teamspireapp</a></div>
+</div>
+</section>
+<!--scripts-->

@@ -13,6 +13,7 @@ Die erzeugten Dateien (`index.html`, `funktionen/`, `support/` …) werden mit e
 |---|---|
 | `inhalt/start.html` | Startseite `/` mit animierter App-Vorschau, Start-Countdown, Funktionen |
 | `inhalt/funktionen.html` | `/funktionen/` |
+| `inhalt/player.html` | `/player/` Teamspire – Player (Ankündigung vor dem Start, danach Marketing-URL). Eigene Umschaltung „Bald“/„Neu“ über `data-pl="soon|live"`, Zeitpunkt `PLAYER_LAUNCH`, Vorschau mit `?player=soon|live` |
 | `inhalt/abos.html` | `/abos/` (Trainer/Cheftrainer, keine Preise vor der Bezahlstart-Ankündigung) |
 | `inhalt/neuigkeiten.html` | `/neuigkeiten/` (neue Einträge oben einfügen) |
 | `inhalt/support.html` | `/support/` mit Kontakt und FAQ (Suche + Themen) |
@@ -36,6 +37,8 @@ Gemeinsames: `build.mjs` (Kopf- und Fußzeile, Einstellungen), `../assets/site.c
 - `SITE`: volle Adresse. Heute `https://derjenso.github.io/Teamspire-Support/`, nach dem Domain-Umzug `https://teamspire.de/`.
 - `APP_STORE_URL`: nach dem Start den App-Store-Link eintragen (`https://apps.apple.com/de/app/id<Apple-ID>`, Apple-ID steht in App Store Connect unter App-Informationen). Leer = Knopf zeigt „Im App Store suchen: Teamspire - Coach“.
 - `LAUNCH`, `PAID`: Zeitpunkte für die Umschaltung.
+- `PLAYER_LAUNCH`, `PLAYER_STORE_URL`: Start und App-Store-Link von Teamspire – Player für `/player/`. Leer = Seite zeigt „Bald“.
+- Player-Bildschirme `assets/img/player-*.webp` sind vorerst nachgebaute Ansichten mit Beispieldaten (Demo-Team). Vor dem Player-Start durch echte Aufnahmen aus dem Demo-Team ersetzen, gleiche Dateinamen.
 
 ## Domain www.teamspire.de
 

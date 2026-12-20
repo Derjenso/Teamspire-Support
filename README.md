@@ -10,6 +10,7 @@ Die alte Adresse `https://derjenso.github.io/Coachly-Support/` leitet über das 
 |---|---|
 | Startseite | `/` |
 | Funktionen | `/funktionen/` |
+| Teamspire – Player (Ankündigung, später Marketing-URL der Player-App) | `/player/` |
 | Abos | `/abos/` |
 | Neuigkeiten | `/neuigkeiten/` |
 | Support + FAQ (Support-URL für App Store Connect) | `/support/` |
