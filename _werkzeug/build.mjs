@@ -30,6 +30,10 @@ const LAUNCH = '2026-12-23T00:00:00+01:00';
 const PAID = '2027-01-08T00:00:00+01:00';
 /** App-Store-Link, z. B. 'https://apps.apple.com/de/app/id1234567890' (Apple-ID aus App Store Connect). Leer = kein Link. */
 const APP_STORE_URL = '';
+/** Start von Teamspire – Player im App Store (Europe/Berlin), z. B. '2027-01-20T00:00:00+01:00'. Leer = Seite /player/ zeigt „Bald“. */
+const PLAYER_LAUNCH = '';
+/** App-Store-Link von Teamspire – Player. Leer = nach dem Start Hinweis „Im App Store suchen“. */
+const PLAYER_STORE_URL = '';
 const CONTACT = 'support@teamspire.de';
 const INSTAGRAM = 'https://www.instagram.com/teamspireapp/';
 /** Fester Teil im Dateinamen von CSS/JS, damit Browser nach Änderungen neu laden. */
@@ -71,6 +75,7 @@ const ICON = {
 
 const NAV = [
   { id: 'funktionen', href: 'funktionen/', de: 'Funktionen', en: 'Features' },
+  { id: 'player', href: 'player/', de: 'Player', en: 'Player' },
   { id: 'abos', href: 'abos/', de: 'Abos', en: 'Plans' },
   { id: 'neuigkeiten', href: 'neuigkeiten/', de: 'Neuigkeiten', en: 'News' },
   { id: 'support', href: 'support/', de: 'Support', en: 'Support' },
@@ -83,6 +88,15 @@ function storeButton(R, cls = '') {
     ? `<a class="store ${cls}" href="${APP_STORE_URL}" rel="noopener" data-ph="free paid">${ICON.download}<span>${both('<small>Jetzt laden im</small><strong>App Store</strong>', '<small>Download on the</small><strong>App Store</strong>')}</span></a>`
     : `<span class="store ${cls}" data-ph="free paid">${ICON.download}<span>${both('<small>Im App Store suchen:</small><strong>Teamspire - Coach</strong>', '<small>Search the App Store for</small><strong>Teamspire - Coach</strong>')}</span></span>`;
   return pre + live;
+}
+
+/** Knopf zum App Store für Teamspire – Player (Seite /player/, Umschaltung über data-pl). */
+function playerStoreButton() {
+  const soon = `<span class="store soon" data-pl="soon">${ICON.download}<span>${both('<small>Bald</small><strong>im App Store</strong>', '<small>Coming soon</small><strong>to the App Store</strong>')}</span></span>`;
+  const live = PLAYER_STORE_URL
+    ? `<a class="store" href="${PLAYER_STORE_URL}" rel="noopener" data-pl="live">${ICON.download}<span>${both('<small>Jetzt laden im</small><strong>App Store</strong>', '<small>Download on the</small><strong>App Store</strong>')}</span></a>`
+    : `<span class="store" data-pl="live">${ICON.download}<span>${both('<small>Im App Store suchen:</small><strong>Teamspire - Player</strong>', '<small>Search the App Store for</small><strong>Teamspire - Player</strong>')}</span></span>`;
+  return soon + live;
 }
 
 const LANG_JS = `(function(){var d=document.documentElement,l,q;try{q=new URLSearchParams(location.search);l=q.get('lang')}catch(e){}
@@ -99,7 +113,8 @@ const PHASE_CSS = ['pre', 'free', 'paid']
 function layout({ meta, head = '', body, scripts = '' }, depth, opts = {}) {
   const R = opts.base ? new URL(SITE).pathname : '../'.repeat(depth);
   const fill = (s) => s.replaceAll('{{ROOT}}', R).replaceAll('{{IMG}}', `${R}assets/img/`).replaceAll('{{SITE}}', SITE)
-    .replaceAll('{{CONTACT}}', CONTACT).replaceAll('{{STORE}}', storeButton(R)).replaceAll('{{STORE_BIG}}', storeButton(R, 'big'));
+    .replaceAll('{{CONTACT}}', CONTACT).replaceAll('{{STORE}}', storeButton(R)).replaceAll('{{STORE_BIG}}', storeButton(R, 'big'))
+    .replaceAll('{{PLAYER_LAUNCH}}', PLAYER_LAUNCH).replaceAll('{{PLAYER_STORE}}', playerStoreButton());
   const nav = NAV.map((n) => `<a href="${R}${n.href}"${meta.nav === n.id ? ' aria-current="page"' : ''}>${both(n.de, n.en)}</a>`).join('');
   const canonical = meta.path === undefined ? '' : `<link rel="canonical" href="${SITE}${meta.path}">\n`;
   const og = /og:title/.test(head) ? '' : `<meta property="og:type" content="website">
@@ -149,6 +164,7 @@ ${both('Dein Trainerbüro in der Hosentasche. Für iPhone, iPad und Apple Watch.
 <div><h4>${both('Teamspire', 'Teamspire')}</h4><ul>
 <li><a href="${R}funktionen/">${both('Funktionen', 'Features')}</a></li>
 <li><a href="${R}funktionen/#watch">${both('Apple Watch', 'Apple Watch')}</a></li>
+<li><a href="${R}player/">${both('Teamspire – Player', 'Teamspire – Player')}</a></li>
 <li><a href="${R}abos/">${both('Abos', 'Plans')}</a></li>
 <li><a href="${R}neuigkeiten/">${both('Neuigkeiten', 'News')}</a></li></ul></div>
 <div><h4>${both('Hilfe', 'Help')}</h4><ul>
@@ -239,6 +255,7 @@ const write = (rel, html) => {
 const PAGES = [
   ['start.html', '', {}],
   ['funktionen.html', 'funktionen/', {}],
+  ['player.html', 'player/', {}],
   ['abos.html', 'abos/', {}],
   ['neuigkeiten.html', 'neuigkeiten/', {}],
   ['support.html', 'support/', {}],
