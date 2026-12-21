@@ -29,7 +29,7 @@ const LAUNCH = '2026-12-23T00:00:00+01:00';
 /** Ab hier gilt die normale Gratiszeit (2 Wochen) statt „Zum Start 1 Monat gratis“ (Abschluss bis 07.01.2027). */
 const PAID = '2027-01-08T00:00:00+01:00';
 /** App-Store-Link, z. B. 'https://apps.apple.com/de/app/id1234567890' (Apple-ID aus App Store Connect). Leer = kein Link. */
-const APP_STORE_URL = '';
+const APP_STORE_URL = 'https://apps.apple.com/app/id6830522981';
 /** Start von Teamspire – Player im App Store (Europe/Berlin), z. B. '2027-01-20T00:00:00+01:00'. Leer = Seite /player/ zeigt „Bald“. */
 const PLAYER_LAUNCH = '';
 /** App-Store-Link von Teamspire – Player. Leer = nach dem Start Hinweis „Im App Store suchen“. */
