@@ -25,11 +25,13 @@ const INHALT = path.join(HERE, 'inhalt');
 /** Volle Adresse der Seite mit / am Ende (eigene Domain seit dem Umzug, Datei CNAME im Repo). */
 const SITE = 'https://www.teamspire.de/';
 /** Start im App Store (Europe/Berlin). Vorher zeigt die Seite den Countdown. */
-const LAUNCH = '2026-12-23T00:00:00+01:00';
+const LAUNCH = '2026-12-22T20:00:00+01:00'; // App seit 22.12. abends im App Store
 /** Ab hier gilt die normale Gratiszeit (2 Wochen) statt „Zum Start 1 Monat gratis“ (Abschluss bis 07.01.2027). */
 const PAID = '2027-01-08T00:00:00+01:00';
 /** App-Store-Link, z. B. 'https://apps.apple.com/de/app/id1234567890' (Apple-ID aus App Store Connect). Leer = kein Link. */
-const APP_STORE_URL = 'https://apps.apple.com/app/id6830522981';
+const APP_STORE_URL = 'https://apps.apple.com/de/app/teamspire-coach-community/id6830522981';
+/** Apple-ID aus dem Link, für das Safari-Banner „Laden“ auf iPhone und iPad. */
+const APP_ID = (APP_STORE_URL.match(/id(\d+)/) || [])[1] || '';
 /** Start von Teamspire – Player im App Store (Europe/Berlin), z. B. '2027-01-20T00:00:00+01:00'. Leer = Seite /player/ zeigt „Bald“. */
 const PLAYER_LAUNCH = '';
 /** App-Store-Link von Teamspire – Player. Leer = nach dem Start Hinweis „Im App Store suchen“. */
@@ -113,7 +115,7 @@ const PHASE_CSS = ['pre', 'free', 'paid']
 function layout({ meta, head = '', body, scripts = '' }, depth, opts = {}) {
   const R = opts.base ? new URL(SITE).pathname : '../'.repeat(depth);
   const fill = (s) => s.replaceAll('{{ROOT}}', R).replaceAll('{{IMG}}', `${R}assets/img/`).replaceAll('{{SITE}}', SITE)
-    .replaceAll('{{CONTACT}}', CONTACT).replaceAll('{{STORE}}', storeButton(R)).replaceAll('{{STORE_BIG}}', storeButton(R, 'big'))
+    .replaceAll('{{CONTACT}}', CONTACT).replaceAll('{{STORE_URL}}', APP_STORE_URL).replaceAll('{{STORE}}', storeButton(R)).replaceAll('{{STORE_BIG}}', storeButton(R, 'big'))
     .replaceAll('{{PLAYER_LAUNCH}}', PLAYER_LAUNCH).replaceAll('{{PLAYER_STORE}}', playerStoreButton());
   const nav = NAV.map((n) => `<a href="${R}${n.href}"${meta.nav === n.id ? ' aria-current="page"' : ''}>${both(n.de, n.en)}</a>`).join('');
   const canonical = meta.path === undefined ? '' : `<link rel="canonical" href="${SITE}${meta.path}">\n`;
@@ -132,7 +134,7 @@ function layout({ meta, head = '', body, scripts = '' }, depth, opts = {}) {
 <meta name="title-de" content="${esc(meta.titleDe)}">
 <meta name="title-en" content="${esc(meta.titleEn)}">
 <meta name="description" content="${esc(meta.descDe)}">
-<meta name="theme-color" content="#0A0E13">
+<meta name="theme-color" content="#0A0E13">${APP_ID ? `\n<meta name="apple-itunes-app" content="app-id=${APP_ID}">` : ''}
 <meta name="color-scheme" content="dark">
 ${canonical}<link rel="icon" type="image/png" href="${R}favicon.png">
 <link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
