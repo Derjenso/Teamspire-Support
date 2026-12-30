@@ -39,7 +39,7 @@
     uat: 'UAT', freigegeben: 'Freigegeben', live: 'Live', zurueckgestellt: 'Zurückgestellt', verworfen: 'Verworfen'
   };
   var COLOR = {
-    idee: '#5CC8FF', gemeldet: '#F28B8B', konzept: '#338ced', bereit: '#e76624', in_arbeit: '#00a888', dev: '#d28e05',
+    idee: '#C9A7FF', gemeldet: '#F28B8B', konzept: '#8E7CF0', bereit: '#e76624', in_arbeit: '#00a888', dev: '#d28e05',
     uat: '#e24d8b', freigegeben: '#9AA6B5', live: '#0aac23', zurueckgestellt: '#7D8A9B', verworfen: '#55606E'
   };
   var WEIGHT = { idee: 0, gemeldet: 0, konzept: 0, bereit: 10, in_arbeit: 40, dev: 70, uat: 85, freigegeben: 95, live: 100 };
@@ -47,6 +47,9 @@
   var STEPS = ['idee', 'konzept', 'bereit', 'in_arbeit', 'dev', 'uat', 'freigegeben', 'live'];
   var KIND = { epic: 'Epic', feature: 'Feature', bug: 'Bug', aufgabe: 'Aufgabe', idee: 'Idee' };
   var APP = { coach: 'Coach', player: 'Player', webseite: 'Webseite', backend: 'Backend', intern: 'Intern' };
+  // Feste Farbe je App, bewusst anders als alle Statusfarben. Punkt = Status, Schild/Kante/Balken = App.
+  var APPCOLOR = { coach: '#3CE87A', player: '#5CC8FF' };
+  var OTHERCOLOR = '#A3AEBB';
   var PEOPLE = { jens: 'Jens', volker: 'Volker', claude: 'Claude' };
   var PRIO = { 1: 'Hoch', 2: 'Mittel', 3: 'Niedrig' };
   var REL_STATUS = { geplant: 'Geplant', in_entwicklung: 'In Entwicklung', uat: 'In UAT', bei_apple: 'Bei Apple', freigegeben: 'Freigegeben', live: 'Live' };
@@ -71,6 +74,18 @@
   function dot(st) { return '<i class="dot" style="background:' + (COLOR[st] || '#7D8A9B') + '"></i>'; }
   function chip(st) { return '<span class="chip">' + dot(st) + h(STATUS[st] || st) + '</span>'; }
   function av(p, small) { return p ? '<span class="av' + (small ? ' s' : '') + '" title="' + h(PEOPLE[p] || p) + '">' + h((PEOPLE[p] || p).charAt(0)) + '</span>' : ''; }
+  function appColor(a) { return APPCOLOR[a] || OTHERCOLOR; }
+  function appTag(a) { return '<span class="app" style="--a:' + appColor(a) + '">' + h(APP[a] || a) + '</span>'; }
+  // Zählt nach Coach, Player und Rest (Webseite, Backend, Intern)
+  function perApp(list) {
+    var g = [['coach', 'Coach', 0], ['player', 'Player', 0], ['', 'Sonstige', 0]];
+    list.forEach(function (i) { g[i.app === 'coach' ? 0 : i.app === 'player' ? 1 : 2][2]++; });
+    return g.filter(function (x) { return x[2]; });
+  }
+  function split(list) {
+    return perApp(list).map(function (x) { return '<span class="n" style="--a:' + appColor(x[0]) + '">' + x[1] + ' ' + x[2] + '</span>'; }).join('');
+  }
+  function appLegend(list) { return S.app ? '' : '<div class="split" style="margin-top:10px">' + split(list) + '</div>'; }
   function kindTag(k) { return '<span class="tag' + (k === 'bug' ? ' bug' : '') + '">' + h(KIND[k] || k) + '</span>'; }
   function fmtDate(d) {
     if (!d) return '';
@@ -310,9 +325,9 @@
     var nav = NAV.map(function (n) {
       return '<a href="#/' + n[0] + '"' + (active === n[0] ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>';
     }).join('');
-    app.innerHTML = '<div class="shell"><nav class="nav" aria-label="Bereiche">' + logo() +
+    app.innerHTML = '<div class="shell" style="--app:' + (S.app ? appColor(S.app) : '#3CE87A') + '"><nav class="nav" aria-label="Bereiche">' + logo() +
       '<div class="seg" role="group" aria-label="App">' + SWITCH.map(function (x) {
-        return '<button type="button" data-app="' + x[0] + '" aria-pressed="' + (S.app === x[0]) + '">' + x[1] + '</button>';
+        return '<button type="button" data-app="' + x[0] + '" aria-pressed="' + (S.app === x[0]) + '" style="--a:' + (x[0] ? appColor(x[0]) : '#F2F5F8') + '">' + (x[0] ? '<i class="sq"></i>' : '') + x[1] + '</button>';
       }).join('') + '</div>' + nav +
       '<div class="sep"></div><a href="#/neu">+ ' + (isAdmin() ? 'Neues Work Item' : 'Neue Idee') + '</a>' +
       '<a href="#/konto"' + (active === 'konto' ? ' class="on"' : '') + '>Konto</a>' +
@@ -380,11 +395,11 @@
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Burn-up: ' + last.done + ' von ' + last.scope + ' Work Items fertig">' +
       [0, 0.5, 1].map(function (f) { var v = Math.round(max * f); return '<line x1="' + pad + '" x2="' + (W - 8) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#1A2230"/><text x="' + (pad - 6) + '" y="' + (y(v) + 4) + '" fill="#9AA6B5" font-size="11" text-anchor="end">' + v + '</text>'; }).join('') +
       '<path d="' + line('scope') + '" fill="none" stroke="#9AA6B5" stroke-width="2" stroke-dasharray="4 4"/>' +
-      '<path d="' + line('done') + '" fill="none" stroke="#3CE87A" stroke-width="2"/>' +
+      '<path d="' + line('done') + '" fill="none" stroke="' + appColor(r.app) + '" stroke-width="2"/>' +
       '<text x="' + pad + '" y="' + (H - 4) + '" fill="#9AA6B5" font-size="11">' + fmtDate(pts[0].t) + '</text>' +
       '<text x="' + (W - 8) + '" y="' + (H - 4) + '" fill="#9AA6B5" font-size="11" text-anchor="end">heute</text>' +
       hits + '</svg>' +
-      '<div class="filters" style="gap:14px;margin-top:6px"><span class="chip"><i class="dot" style="background:#9AA6B5"></i>Umfang ' + last.scope + '</span><span class="chip"><i class="dot" style="background:#3CE87A"></i>Fertig ' + last.done + '</span></div>';
+      '<div class="filters" style="gap:14px;margin-top:6px"><span class="chip"><i class="dot" style="background:#9AA6B5"></i>Umfang ' + last.scope + '</span><span class="chip"><i class="dot" style="background:' + appColor(r.app) + '"></i>Fertig ' + last.done + '</span></div>';
   }
   function throughput() {
     var weeks = 8, W = 520, H = 170, pad = 24, now = new Date();
@@ -392,11 +407,11 @@
     var data = [];
     for (var k = weeks - 1; k >= 0; k--) {
       var from = new Date(monday - k * 7 * 864e5), to = new Date(from.getTime() + 7 * 864e5);
-      var n = myItems().filter(function (i) {
+      var l = myItems().filter(function (i) {
         var rf = i.reached && (i.reached.freigegeben || i.reached.live);
         return i.kind !== 'epic' && i.kind !== 'idee' && rf && new Date(rf) >= from && new Date(rf) < to;
-      }).length;
-      data.push({ from: from, n: n });
+      });
+      data.push({ from: from, n: l.length, by: perApp(l), l: l });
     }
     var max = Math.max.apply(null, data.map(function (d) { return d.n; })) || 1;
     var bw = (W - pad) / weeks;
@@ -404,10 +419,13 @@
       data.map(function (d, k) {
         var bh = d.n ? Math.max(4, d.n * (H - 44) / max) : 0, x = pad + k * bw + 6, yy = H - 22 - bh;
         var kw = 'KW ' + isoWeek(d.from);
-        return (bh ? '<rect x="' + x + '" y="' + yy + '" width="' + (bw - 12) + '" height="' + bh + '" rx="4" fill="#3CE87A" data-tip="' + kw + ': ' + d.n + ' fertig"></rect>' +
-          '<text x="' + (x + (bw - 12) / 2) + '" y="' + (yy - 5) + '" fill="#C9D2DC" font-size="11" text-anchor="middle">' + d.n + '</text>' : '') +
+        var top = H - 22;
+        return d.by.map(function (g, j) {
+          var gh = bh * g[2] / d.n; top -= gh;
+          return '<rect x="' + x + '" y="' + top + '" width="' + (bw - 12) + '" height="' + Math.max(gh - (j < d.by.length - 1 ? 2 : 0), 1) + '" rx="3" fill="' + appColor(g[0]) + '" data-tip="' + kw + ', ' + g[1] + ': ' + g[2] + ' fertig"></rect>';
+        }).join('') + (bh ? '<text x="' + (x + (bw - 12) / 2) + '" y="' + (yy - 5) + '" fill="#C9D2DC" font-size="11" text-anchor="middle">' + d.n + '</text>' : '') +
           '<text x="' + (x + (bw - 12) / 2) + '" y="' + (H - 6) + '" fill="#9AA6B5" font-size="11" text-anchor="middle">' + kw + '</text>';
-      }).join('') + '<line x1="' + pad + '" x2="' + W + '" y1="' + (H - 22) + '" y2="' + (H - 22) + '" stroke="#33445A"/></svg>';
+      }).join('') + '<line x1="' + pad + '" x2="' + W + '" y1="' + (H - 22) + '" y2="' + (H - 22) + '" stroke="#33445A"/></svg>' + appLegend([].concat.apply([], data.map(function (d) { return d.l; })));
   }
   function isoWeek(d) {
     var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -415,11 +433,14 @@
     return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7);
   }
   function hbars(rows) {
-    var max = Math.max.apply(null, rows.map(function (r) { return r.n; })) || 1;
+    var max = Math.max.apply(null, rows.map(function (r) { return r.l.length; })) || 1;
     return '<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + rows.map(function (r) {
+      var n = r.l.length;
       return '<div style="display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;font-size:14px"><span class="chip">' + dot(r.s) + h(STATUS[r.s]) + '</span>' +
-        '<div class="bar" style="height:10px"><i style="width:' + (r.n / max * 100) + '%;background:' + COLOR[r.s] + '" data-tip="' + h(STATUS[r.s]) + ': ' + r.n + '"></i></div><b style="text-align:right">' + r.n + '</b></div>';
-    }).join('') + '</div>';
+        '<div class="bar" style="height:10px"><div class="stack" style="height:100%;width:' + (n / max * 100) + '%">' + perApp(r.l).map(function (g) {
+          return '<i style="flex:' + g[2] + ';background:' + appColor(g[0]) + '" data-tip="' + h(STATUS[r.s]) + ', ' + g[1] + ': ' + g[2] + '"></i>';
+        }).join('') + '</div></div><b style="text-align:right">' + n + '</b></div>';
+    }).join('') + '</div>' + appLegend([].concat.apply([], rows.map(function (r) { return r.l; })));
   }
 
   /* ---------- Übersicht ---------- */
@@ -443,7 +464,7 @@
   function appCard(a) {
     var r = currentRelease(a), it = r ? relItems(r) : [], g = grade(it);
     var n = function (f) { return S.items.filter(function (i) { return i.app === a && i.kind !== 'epic' && f(i); }).length; };
-    return '<section class="card"><div class="hd"><h2>Teamspire - ' + APP[a] + '</h2><button class="btn link" data-app="' + a + '">Nur ' + APP[a] + ' zeigen</button></div>' +
+    return '<section class="card edge" style="--a:' + appColor(a) + '"><div class="hd"><h2>Teamspire - ' + APP[a] + '</h2><button class="btn link" data-app="' + a + '">Nur ' + APP[a] + ' zeigen</button></div>' +
       (r ? '<p class="lbl" style="margin-top:4px">' + h(r.id) + ' · ' + h(r.name) + '</p>' +
         '<div style="display:flex;align-items:center;gap:14px;margin:12px 0"><b style="font-size:24px">' + g + ' %</b><div style="flex:1">' + stackBar(it, 10) + '</div></div>' : '<p class="lbl">Noch kein Release.</p>') +
       '<p class="lbl">' + n(function (i) { return ['in_arbeit', 'dev', 'uat'].indexOf(i.status) >= 0; }) + ' in Arbeit oder Test · ' +
@@ -461,11 +482,12 @@
     var bugsLastWeek = items.filter(function (i) {
       return i.kind === 'bug' && new Date(i.created_at) <= weekAgo && !(i.done_at && new Date(i.done_at) <= weekAgo) && i.status !== 'verworfen';
     }).length;
+    var sub = function (l, txt) { return S.app || !l.length ? txt : '<span class="split">' + split(l) + '</span>'; };
     var ideasOpen = items.filter(function (i) { return i.kind === 'idee' && i.status === 'idee'; });
     var month = new Date().toISOString().slice(0, 7);
     var builds = (S.settings.builds || {})[month];
     var dist = FLOW.map(function (s) {
-      return { s: s, n: items.filter(function (i) { return i.status === s && i.kind !== 'epic' && i.kind !== 'idee' && !(s === 'live' && i.done_at && new Date(i.done_at) < Date.now() - 30 * 864e5); }).length };
+      return { s: s, l: items.filter(function (i) { return i.status === s && i.kind !== 'epic' && i.kind !== 'idee' && !(s === 'live' && i.done_at && new Date(i.done_at) < Date.now() - 30 * 864e5); }) };
     });
     var mine = (S.todos.todos || []).filter(function (t) { return (t.owner === S.me.person || t.owner === 'beide') && todoFits(t); }).slice(0, 6);
     var miles = (S.todos.milestones || []).slice(0, 4);
@@ -489,15 +511,15 @@
       (S.app ? '' : '<section class="row" aria-label="Apps">' + ['coach', 'player'].map(appCard).join('') + '</section>') +
 
       '<section class="grid g-kpi">' +
-      kpi('In Arbeit', work.length, 'davon in UAT: ' + work.filter(function (i) { return i.status === 'uat'; }).length, '#/board') +
+      kpi('In Arbeit', work.length, sub(work, 'davon in UAT: ' + work.filter(function (i) { return i.status === 'uat'; }).length), '#/board') +
       kpi('Release ' + (cur ? h(cur.id) : '–'), g + ' %', cur ? h(cur.target_label || REL_STATUS[cur.status]) : '', '#/releases') +
-      kpi('Offene Bugs', openBugs.length, (openBugs.length - bugsLastWeek >= 0 ? '+' : '') + (openBugs.length - bugsLastWeek) + ' zur Vorwoche', '#/liste?art=bug') +
-      kpi('Neue Ideen', ideasOpen.length, 'warten auf Bewertung', '#/ideen') +
+      kpi('Offene Bugs', openBugs.length, sub(openBugs, (openBugs.length - bugsLastWeek >= 0 ? '+' : '') + (openBugs.length - bugsLastWeek) + ' zur Vorwoche'), '#/liste?art=bug') +
+      kpi('Neue Ideen', ideasOpen.length, sub(ideasOpen, 'warten auf Bewertung'), '#/ideen') +
       kpi('Builds ' + new Date().toLocaleDateString('de-DE', { month: 'long' }), builds == null ? '–' : builds, 'iOS-Builds im Monat', null) +
       '</section>' +
 
       '<div class="row">' +
-      '<section class="card wide"><div class="hd"><h2>Release ' + (cur ? h(cur.id) + ' · ' + h(cur.name) : '') + '</h2><a href="#/releases">Alle Releases</a></div>' +
+      '<section class="card wide"><div class="hd"><h2>' + (cur && !S.app ? appTag(cur.app) + ' ' : '') + 'Release ' + (cur ? h(cur.id) + ' · ' + h(cur.name) : '') + '</h2><a href="#/releases">Alle Releases</a></div>' +
       (cur ? '<p class="lbl" style="margin-top:4px">' + h(cur.summary || '') + '</p>' +
         '<div style="display:flex;align-items:flex-end;gap:16px;margin:16px 0 12px"><span class="huge">' + g + '<span style="font-size:28px"> %</span></span><span class="lbl" style="padding-bottom:8px">Entwicklungsgrad · ' + ci.length + ' Work Items · ' +
         h(cur.target_label || '') + '</span></div>' + stackBar(ci, 14) + legend(FLOW.filter(function (s) { return ci.some(function (i) { return i.status === s; }); })) +
@@ -506,7 +528,7 @@
       '</div>' +
 
       '<div class="row">' +
-      '<section class="card"><h2>Burn-up ' + (cur ? h(cur.id) : '') + '</h2><p class="lbl">letzte 30 Tage: Umfang und fertig (freigegeben oder live)</p>' + (cur ? burnup(cur) : '') + '</section>' +
+      '<section class="card"><h2>' + (cur && !S.app ? appTag(cur.app) + ' ' : '') + 'Burn-up ' + (cur ? h(cur.id) : '') + '</h2><p class="lbl">letzte 30 Tage: Umfang und fertig (freigegeben oder live)</p>' + (cur ? burnup(cur) : '') + '</section>' +
       '<section class="card"><h2>Fertig je Woche</h2><p class="lbl">Work Items, die freigegeben oder live gingen</p>' + throughput() + '</section>' +
       '</div>' +
 
@@ -529,8 +551,8 @@
       '<section class="card wide"><div class="hd"><h2>Roadmap</h2><a href="#/releases">Details</a></div><div class="list" style="margin-top:8px">' +
       rels.map(function (r) {
         var it = relItems(r), gr = grade(it);
-        return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:12px;align-items:center"><span><b>' + h(r.id) + '</b> <span class="lbl">' + h(r.name) + '</span><br><small class="lbl">' + h(r.target_label || '') + ' · ' + h(REL_STATUS[r.status]) + '</small></span>' +
-          '<div class="bar"><i style="width:' + gr + '%;background:#3CE87A"></i></div><b style="text-align:right">' + gr + ' %</b></div>';
+        return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:12px;align-items:center"><span>' + (S.app ? '' : appTag(r.app) + ' ') + '<b>' + h(r.id) + '</b> <span class="lbl">' + h(r.name) + '</span><br><small class="lbl">' + h(r.target_label || '') + ' · ' + h(REL_STATUS[r.status]) + '</small></span>' +
+          '<div class="bar"><i style="width:' + gr + '%;background:' + appColor(r.app) + '"></i></div><b style="text-align:right">' + gr + ' %</b></div>';
       }).join('') + '</div></section></div>' +
       '<p class="lbl">Stand ' + fmtDateTime(S.loadedAt) + ' · Entwicklungsgrad = Aufwand × Statusgewicht (Konzept 0 %, Bereit 10 %, In Arbeit 40 %, DEV 70 %, UAT 85 %, Freigegeben 95 %, Live 100 %)</p>');
 
@@ -539,7 +561,7 @@
     if (bk) bk.onclick = editKurz;
   }
   function kpi(label, value, sub, href) {
-    var inner = '<p class="lbl">' + label + '</p><div class="big">' + value + '</div><p class="lbl" style="margin-top:4px">' + sub + '</p>';
+    var inner = '<p class="lbl">' + label + '</p><div class="big">' + value + '</div><div class="lbl" style="margin-top:4px">' + sub + '</div>';
     return href ? '<a class="card" href="' + href + '" style="color:inherit">' + inner + '</a>' : '<div class="card">' + inner + '</div>';
   }
   function checklistSummary(r) {
@@ -573,12 +595,12 @@
   /* ---------- Tabellen und Filter ---------- */
   function itemTable(items, compact) {
     if (!items.length) return '<p class="lbl">Keine Work Items.</p>';
-    return '<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>ID</th><th>Titel</th><th>Status</th>' +
-      (compact ? '' : '<th>Art</th><th>App</th>') + '<th>Release</th><th>Wer</th>' + (compact ? '' : '<th>Geändert</th>') + '</tr></thead><tbody>' +
+    return '<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>ID</th>' + (S.app ? '' : '<th>App</th>') + '<th>Titel</th><th>Status</th>' +
+      (compact ? '' : '<th>Art</th>') + '<th>Release</th><th>Wer</th>' + (compact ? '' : '<th>Geändert</th>') + '</tr></thead><tbody>' +
       items.map(function (i) {
-        return '<tr><td class="lbl">' + ts(i.id) + '</td><td><a href="#/item/' + i.id + '">' + h(i.title) + '</a>' + (i.blocked ? ' <span class="tag bug">blockiert</span>' : '') + '</td><td>' + chip(i.status) + '</td>' +
-          (compact ? '' : '<td>' + kindTag(i.kind) + '</td><td class="lbl">' + h(APP[i.app]) + '</td>') +
-          '<td class="lbl">' + h(i.release_id || '–') + '</td><td>' + av(i.assignee, true) + '</td>' + (compact ? '' : '<td class="lbl">' + ago(i.updated_at) + '</td>') + '</tr>';
+        return '<tr><td class="lbl nw">' + ts(i.id) + '</td>' + (S.app ? '' : '<td>' + appTag(i.app) + '</td>') + '<td><a href="#/item/' + i.id + '">' + h(i.title) + '</a>' + (i.blocked ? ' <span class="tag bug">blockiert</span>' : '') + '</td><td>' + chip(i.status) + '</td>' +
+          (compact ? '' : '<td>' + kindTag(i.kind) + '</td>') +
+          '<td class="lbl nw">' + h(i.release_id || '–') + '</td><td>' + av(i.assignee, true) + '</td>' + (compact ? '' : '<td class="lbl">' + ago(i.updated_at) + '</td>') + '</tr>';
       }).join('') + '</tbody></table></div>';
   }
   function qs() {
@@ -635,8 +657,8 @@
         var col = items.filter(function (i) { return i.status === s || (s === 'bereit' && i.status === 'gemeldet'); });
         return '<section class="col" data-status="' + s + '" aria-label="' + STATUS[s] + '"><div class="hd"><span class="chip" style="font-weight:600;color:var(--ink)">' + dot(s) + STATUS[s] + '</span><span class="lbl">' + col.length + '</span></div>' +
           col.map(function (i) {
-            return '<a class="kc" href="#/item/' + i.id + '" draggable="' + (isAdmin() ? 'true' : 'false') + '" data-id="' + i.id + '"><div class="m"><span>' + ts(i.id) + '</span>' + kindTag(i.kind) + '</div><p>' + h(i.title) + '</p>' +
-              '<div class="m"><span>' + h(i.release_id || APP[i.app]) + (i.blocked ? ' · <span class="bug">blockiert</span>' : '') + '</span>' + av(i.assignee, true) + '</div></a>';
+            return '<a class="kc" style="--a:' + appColor(i.app) + '" href="#/item/' + i.id + '" draggable="' + (isAdmin() ? 'true' : 'false') + '" data-id="' + i.id + '"><div class="m">' + (S.app ? '' : appTag(i.app)) + '<span>' + ts(i.id) + '</span></div><p>' + h(i.title) + '</p>' +
+              '<div class="m"><span><span' + (i.kind === 'bug' ? ' class="bug"' : '') + '>' + h(KIND[i.kind]) + '</span> · ' + h(i.release_id || 'ohne Release') + (i.blocked ? ' · <span class="bug">blockiert</span>' : '') + '</span>' + av(i.assignee, true) + '</div></a>';
           }).join('') + '</section>';
       }).join('') + '</div>';
       if (isAdmin()) dnd();
@@ -687,7 +709,7 @@
     var kv = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
 
     shell('liste', '<div><a href="#/board" class="lbl">← Board</a></div>' +
-      '<div class="top"><div><p class="lbl">' + ts(i.id) + ' · ' + h(KIND[i.kind]) + (parent ? ' · Epic <a href="#/item/' + parent.id + '">' + h(parent.title) + '</a>' : '') + '</p><h1>' + h(i.title) + '</h1></div>' +
+      '<div class="top"><div><p class="lbl">' + appTag(i.app) + ' ' + ts(i.id) + ' · ' + h(KIND[i.kind]) + (parent ? ' · Epic <a href="#/item/' + parent.id + '">' + h(parent.title) + '</a>' : '') + '</p><h1>' + h(i.title) + '</h1></div>' +
       (isAdmin() ? '<select id="s-status" aria-label="Status" style="width:auto;height:40px">' + Object.keys(STATUS).map(function (s) { return '<option value="' + s + '"' + (s === i.status ? ' selected' : '') + '>' + STATUS[s] + '</option>'; }).join('') + '</select>' +
         '<a class="btn sm" href="#/item/' + i.id + '/bearbeiten">Bearbeiten</a>' : chip(i.status)) + '</div>' +
       (i.blocked ? '<div class="card" style="border-color:#5A2A2A;background:#1E1416"><b class="bug">Blockiert:</b> ' + h(i.blocked) + '</div>' : '') +
@@ -711,7 +733,7 @@
       '<section class="card"><h2>Details</h2><dl class="kv" style="margin-top:12px">' +
       kv('Status', chip(i.status) + ' <span class="lbl">seit ' + fmtDate(i.status_changed_at) + '</span>') +
       kv('Release', r ? '<a href="#/releases">' + h(r.id) + '</a> <span class="lbl">' + h(r.target_label || '') + '</span>' : '–') +
-      kv('Version', h(i.version)) + kv('App', h(APP[i.app])) + kv('Bereich', h(i.area)) +
+      kv('Version', h(i.version)) + kv('App', appTag(i.app)) + kv('Bereich', h(i.area)) +
       kv('Zuständig', i.assignee ? '<span class="chip" style="font-size:14px;color:var(--ink)">' + av(i.assignee, true) + h(PEOPLE[i.assignee]) + '</span>' : '–') +
       kv('Priorität', h(PRIO[i.priority])) +
       kv('Aufwand', i.effort_plan ? h(i.effort_plan) + ' Tage geplant' + (i.effort_actual ? ', ' + h(i.effort_actual) + ' Tage tatsächlich' : '') : '') +
@@ -840,23 +862,23 @@
   function releases() {
     var year = 2027;
     var roadmapRows = [
-      ['Releases', myReleases().filter(function (r) { return r.status !== 'live'; }).map(function (r) { return { label: r.id, m: monthOf(r.target_label || r.target_on), href: '#/releases', plan: r.status === 'geplant' }; })],
-      ['Epics', myItems().filter(function (i) { return i.kind === 'epic' && i.status !== 'live' && i.status !== 'verworfen'; }).map(function (i) { return { label: i.title, m: monthOf(i.target_label), href: '#/item/' + i.id, plan: i.status === 'konzept' }; })]
+      ['Releases', myReleases().filter(function (r) { return r.status !== 'live'; }).map(function (r) { return { label: r.id, m: monthOf(r.target_label || r.target_on), href: '#/releases', app: r.app, plan: r.status === 'geplant' }; })],
+      ['Epics', myItems().filter(function (i) { return i.kind === 'epic' && i.status !== 'live' && i.status !== 'verworfen'; }).map(function (i) { return { label: i.title, m: monthOf(i.target_label), href: '#/item/' + i.id, app: i.app, plan: i.status === 'konzept' }; })]
     ];
     var gantt = '<div class="scroll"><div class="gantt"><div class="r h"><span></span>' + MONTHS.map(function (m) { return '<span>' + m.charAt(0).toUpperCase() + m.slice(1, 3) + '</span>'; }).join('') + '</div>' +
       roadmapRows.map(function (row) {
         var placed = row[1].filter(function (x) { return x.m && (x.m.y === year || x.m.y === null); });
         var later = row[1].filter(function (x) { return !x.m || (x.m.y && x.m.y > year); });
         return '<div class="r"><b style="font-size:13px;grid-row:span ' + Math.max(placed.length, 1) + '">' + row[0] + '</b>' +
-          placed.map(function (x, k) { return '<a href="' + x.href + '" class="' + (x.plan ? 'p' : '') + '" title="' + h(x.label) + '" style="grid-column:' + (x.m.m + 2) + ' / span ' + (x.m.m === 11 ? 1 : 2) + ';grid-row:' + (k + 1) + '" data-tip="' + h(x.label) + '">' + h(x.label) + '</a>'; }).join('') +
+          placed.map(function (x, k) { return '<a href="' + x.href + '" class="' + (x.plan ? 'p' : '') + '" title="' + h(x.label) + '" style="--a:' + appColor(x.app) + ';grid-column:' + (x.m.m + 2) + ' / span ' + (x.m.m === 11 ? 1 : 2) + ';grid-row:' + (k + 1) + '" data-tip="' + h(x.label) + '">' + h(x.label) + '</a>'; }).join('') +
           '</div>' + (later.length ? '<p class="lbl later" style="margin:6px 0 0">Später: ' + later.map(function (x) { return '<a href="' + x.href + '">' + h(x.label) + '</a>'; }).join(', ') + '</p>' : '');
       }).join('') + '</div></div>';
 
     shell('releases', '<div class="top"><div><h1>Releases & Roadmap</h1><p class="lbl">Entwicklungsgrad je Release, Checkliste für den Releasetag, Zeitstrahl ' + year + '</p></div></div>' +
-      '<section class="card"><h2>Roadmap ' + year + '</h2><p class="lbl">gestrichelt = noch Konzept oder geplant</p>' + gantt + '</section>' +
+      '<section class="card"><h2>Roadmap ' + year + '</h2><p class="lbl">gestrichelt = noch Konzept oder geplant</p>' + (S.app ? '' : '<div class="split" style="margin-top:6px">' + [['coach', 'Coach'], ['player', 'Player'], ['', 'Sonstige']].map(function (x) { return '<span class="n" style="--a:' + appColor(x[0]) + '">' + x[1] + '</span>'; }).join('') + '</div>') + gantt + '</section>' +
       myReleases().sort(function (a, b) { return (a.status === 'live') - (b.status === 'live') || a.sort - b.sort; }).map(function (r) {
         var it = relItems(r), g = grade(it), c = r.checklist || [];
-        return '<section class="card"><div class="top"><div><p class="lbl">' + h(REL_KIND[r.kind]) + ' · ' + h(APP[r.app] || r.app) + (r.branch ? ' · ' + h(r.branch) : '') + '</p><h2 style="font-size:20px">' + h(r.id) + ' · ' + h(r.name) + '</h2>' +
+        return '<section class="card edge" style="--a:' + appColor(r.app) + '"><div class="top"><div><p class="lbl">' + appTag(r.app) + ' ' + h(REL_KIND[r.kind]) + (r.branch ? ' · ' + h(r.branch) : '') + '</p><h2 style="font-size:20px">' + h(r.id) + ' · ' + h(r.name) + '</h2>' +
           '<p class="lbl" style="margin-top:4px">' + h(r.summary || '') + '</p></div>' +
           (isAdmin() ? '<select data-rel="' + h(r.id) + '" aria-label="Status des Releases" style="width:auto;height:36px;font-size:14px">' + Object.keys(REL_STATUS).map(function (s) { return '<option value="' + s + '"' + (s === r.status ? ' selected' : '') + '>' + REL_STATUS[s] + '</option>'; }).join('') + '</select>' : '<span class="tag">' + h(REL_STATUS[r.status]) + '</span>') +
           '<div style="text-align:right"><div class="big" style="margin:0">' + g + ' %</div><p class="lbl">' + h(r.target_label || fmtDate(r.target_on)) + '</p></div></div>' +
@@ -918,7 +940,7 @@
     var open = myItems().filter(function (i) { return i.kind === 'idee' && (i.status === 'idee' || i.status === 'zurueckgestellt'); });
     var concepts = myItems().filter(function (i) { return i.kind !== 'idee' && i.kind !== 'bug' && i.status === 'konzept'; });
     var funnel = [
-      ['Ideen', myItems().filter(function (i) { return i.kind === 'idee'; }).length, '#5CC8FF'],
+      ['Ideen', myItems().filter(function (i) { return i.kind === 'idee'; }).length, COLOR.idee],
       ['Konzept', myItems().filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && i.status === 'konzept'; }).length, COLOR.konzept],
       ['In Umsetzung', myItems().filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && ['bereit', 'in_arbeit', 'dev', 'uat'].indexOf(i.status) >= 0; }).length, COLOR.in_arbeit],
       ['Fertig', myItems().filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && (i.status === 'freigegeben' || i.status === 'live'); }).length, COLOR.live]
@@ -939,13 +961,13 @@
       '<span style="position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #232D3B"></span><span style="position:absolute;top:50%;left:0;right:0;border-top:1px dashed #232D3B"></span>' +
       rated.map(function (x) {
         var left = (x.a.cost - 1) / 4 * 86 + 4, top = (5 - x.a.value) / 4 * 80 + 10;
-        return '<a href="#/item/' + x.i.id + '" style="left:' + left + '%;top:' + top + '%" data-tip="' + h(ts(x.i.id) + ' ' + x.i.title + ': Nutzen ' + x.a.value.toFixed(1) + ', Aufwand ' + x.a.cost.toFixed(1)) + '"><i></i>' + h(ts(x.i.id)) + '</a>';
+        return '<a href="#/item/' + x.i.id + '" style="--a:' + appColor(x.i.app) + ';left:' + left + '%;top:' + top + '%" data-tip="' + h(ts(x.i.id) + ' ' + x.i.title + ': Nutzen ' + x.a.value.toFixed(1) + ', Aufwand ' + x.a.cost.toFixed(1)) + '"><i></i>' + h(ts(x.i.id)) + '</a>';
       }).join('') + '</div><p class="lbl" style="margin-top:6px">← wenig Aufwand · viel Aufwand →' + (rated.length < open.length ? ' · ' + (open.length - rated.length) + ' Ideen noch ohne Nutzen und Aufwand' : '') + '</p></section>' +
       '</div>' +
       '<section class="card"><h2>Offene Ideen (' + open.length + ')</h2><div class="ideas" style="margin-top:12px">' + open.map(function (i) {
         var mine = S.votes.find(function (x) { return x.item_id === i.id && x.person === S.me.person; }) || {};
         var others = S.votes.filter(function (x) { return x.item_id === i.id && x.person !== S.me.person; });
-        return '<div class="idea"><div class="hd"><a href="#/item/' + i.id + '" class="lbl">' + ts(i.id) + '</a>' + (i.status === 'zurueckgestellt' ? '<span class="tag">zurückgestellt</span>' : '') + '</div>' +
+        return '<div class="idea" style="--a:' + appColor(i.app) + '"><div class="hd"><a href="#/item/' + i.id + '" class="lbl">' + (S.app ? '' : appTag(i.app) + ' ') + ts(i.id) + '</a>' + (i.status === 'zurueckgestellt' ? '<span class="tag">zurückgestellt</span>' : '') + '</div>' +
           '<a href="#/item/' + i.id + '" style="color:var(--ink);font-weight:600">' + h(i.title) + '</a>' +
           (i.summary ? '<p class="lbl" style="margin:0">' + h(i.summary) + '</p>' : '') +
           (i.source ? '<small class="lbl">Quelle: ' + h(i.source) + '</small>' : '') +
