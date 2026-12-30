@@ -8,6 +8,7 @@
   var SUPABASE_KEY = 'sb_publishable_P-zcBaOLCC-dMENr5WiRDg_ziLEVJ5H';
   var KEEP_FLAG = 'ts-intern-keep-until';
   var KEEP_DAYS = 30;
+  var APP_KEY = 'ts-intern-app';
 
   /* ---------- Sitzung: 30 Tage (localStorage) oder nur bis Fenster zu (sessionStorage) ---------- */
   function keepActive() {
@@ -54,7 +55,9 @@
   var PARTS = { notes: 'Release Notes', support: 'Support-Webseite', review: 'App-Review-Skript', e2e: 'E2E-Testkatalog', asc: 'App Store Connect', testcases: 'Key-Tester-Testcases', sql: 'SQL' };
   var CLOSED = { live: 1, freigegeben: 1, verworfen: 1 };
 
-  var S = { me: null, items: [], releases: [], settings: {}, votes: [], todos: { todos: [], milestones: [] }, loadedAt: 0, filters: {} };
+  var S = { me: null, items: [], releases: [], settings: {}, votes: [], todos: { todos: [], milestones: [] }, loadedAt: 0, filters: {}, app: localStorage.getItem(APP_KEY) || '' };
+  var SWITCH = [['', 'Alle'], ['coach', 'Coach'], ['player', 'Player']];
+  if (!SWITCH.some(function (x) { return x[0] === S.app; })) S.app = '';
 
   /* ---------- Helfer ---------- */
   var app = document.getElementById('app');
@@ -97,9 +100,20 @@
     items.forEach(function (i) { sum += eff(i); w += eff(i) * (WEIGHT[i.status] || 0); });
     return sum ? Math.round(w / sum) : 0;
   }
-  function currentRelease() {
-    var open = S.releases.filter(function (r) { return r.status !== 'live'; }).sort(function (a, b) { return a.sort - b.sort; });
-    return open[0] || S.releases[S.releases.length - 1];
+  // Umschalter Alle/Coach/Player: alle Seiten zeigen nur den gewählten Bereich
+  function inApp(x) { return !S.app || x.app === S.app; }
+  function myItems() { return S.items.filter(inApp); }
+  function myReleases() { return S.releases.filter(inApp); }
+  function currentRelease(app) {
+    var all = S.releases.filter(function (r) { return !app || r.app === app; });
+    var open = all.filter(function (r) { return r.status !== 'live'; }).sort(function (a, b) { return a.sort - b.sort; });
+    return open[0] || all[all.length - 1];
+  }
+  function setApp(a) {
+    S.app = a;
+    if (a) localStorage.setItem(APP_KEY, a); else localStorage.removeItem(APP_KEY);
+    Object.keys(S.filters).forEach(function (k) { S.filters[k].app = ''; S.filters[k].release = ''; });
+    render();
   }
   function toast(msg, bad) {
     var t = document.createElement('div');
@@ -288,7 +302,7 @@
   /* ---------- Rahmen ---------- */
   var NAV = [['', 'Übersicht'], ['board', 'Board'], ['liste', 'Alle Work Items'], ['releases', 'Releases & Roadmap'], ['ideen', 'Ideen & Konzepte']];
   function route() {
-    var p = location.hash.replace(/^#\/?/, '').split('/');
+    var p = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
     return { page: p[0] || '', id: p[1], sub: p[2] };
   }
   function shell(active, body) {
@@ -296,11 +310,17 @@
     var nav = NAV.map(function (n) {
       return '<a href="#/' + n[0] + '"' + (active === n[0] ? ' class="on" aria-current="page"' : '') + '>' + n[1] + '</a>';
     }).join('');
-    app.innerHTML = '<div class="shell"><nav class="nav" aria-label="Bereiche">' + logo() + nav +
+    app.innerHTML = '<div class="shell"><nav class="nav" aria-label="Bereiche">' + logo() +
+      '<div class="seg" role="group" aria-label="App">' + SWITCH.map(function (x) {
+        return '<button type="button" data-app="' + x[0] + '" aria-pressed="' + (S.app === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>' + nav +
       '<div class="sep"></div><a href="#/neu">+ ' + (isAdmin() ? 'Neues Work Item' : 'Neue Idee') + '</a>' +
       '<a href="#/konto"' + (active === 'konto' ? ' class="on"' : '') + '>Konto</a>' +
       '<div class="who">' + av(me.person) + '<div><b style="font-size:14px">' + h(PEOPLE[me.person]) + '</b><br><small class="lbl">' +
       (isAdmin() ? 'Bearbeiten' : 'Lesen, Ideen, Kommentare') + '</small></div></div></nav><main id="main">' + body + '</main></div>';
+    document.querySelectorAll('[data-app]').forEach(function (b) {
+      b.onclick = function () { setApp(b.getAttribute('data-app')); };
+    });
     window.scrollTo(0, 0);
   }
   function render() {
@@ -372,7 +392,7 @@
     var data = [];
     for (var k = weeks - 1; k >= 0; k--) {
       var from = new Date(monday - k * 7 * 864e5), to = new Date(from.getTime() + 7 * 864e5);
-      var n = S.items.filter(function (i) {
+      var n = myItems().filter(function (i) {
         var rf = i.reached && (i.reached.freigegeben || i.reached.live);
         return i.kind !== 'epic' && i.kind !== 'idee' && rf && new Date(rf) >= from && new Date(rf) < to;
       }).length;
@@ -403,41 +423,70 @@
   }
 
   /* ---------- Übersicht ---------- */
+  // „Kurz gesagt“ für eine einzelne App entsteht aus Release und Work Items, damit es nicht veraltet.
+  function kurzFor(app, cur) {
+    var list = S.items.filter(function (i) { return i.app === app && i.kind !== 'epic' && i.kind !== 'idee'; })
+      .sort(function (a, b) { return a.priority - b.priority || b.id - a.id; });
+    var names = function (f) {
+      var l = list.filter(f);
+      return l.slice(0, 3).map(function (i) { return i.title; }).join(' · ') + (l.length > 3 ? ' und ' + (l.length - 3) + ' weitere' : '');
+    };
+    return {
+      text: cur ? cur.summary : '',
+      dran: names(function (i) { return i.status === 'in_arbeit'; }),
+      next: names(function (i) { return i.status === 'bereit'; }),
+      wait: names(function (i) { return i.blocked && !CLOSED[i.status]; })
+    };
+  }
+  // To-dos haben kein App-Feld: Player-To-dos erkennt man am Titel.
+  function todoFits(t) { return !S.app || /player/i.test(t.title) === (S.app === 'player'); }
+  function appCard(a) {
+    var r = currentRelease(a), it = r ? relItems(r) : [], g = grade(it);
+    var n = function (f) { return S.items.filter(function (i) { return i.app === a && i.kind !== 'epic' && f(i); }).length; };
+    return '<section class="card"><div class="hd"><h2>Teamspire - ' + APP[a] + '</h2><button class="btn link" data-app="' + a + '">Nur ' + APP[a] + ' zeigen</button></div>' +
+      (r ? '<p class="lbl" style="margin-top:4px">' + h(r.id) + ' · ' + h(r.name) + '</p>' +
+        '<div style="display:flex;align-items:center;gap:14px;margin:12px 0"><b style="font-size:24px">' + g + ' %</b><div style="flex:1">' + stackBar(it, 10) + '</div></div>' : '<p class="lbl">Noch kein Release.</p>') +
+      '<p class="lbl">' + n(function (i) { return ['in_arbeit', 'dev', 'uat'].indexOf(i.status) >= 0; }) + ' in Arbeit oder Test · ' +
+      n(function (i) { return i.kind === 'bug' && !CLOSED[i.status]; }) + ' offene Bugs · ' + n(function (i) { return i.kind === 'idee' && i.status === 'idee'; }) + ' neue Ideen</p></section>';
+  }
   function dashboard() {
-    var k = S.settings.kurz || {};
-    var cur = currentRelease();
+    var items = myItems(), releases = myReleases();
+    var cur = currentRelease(S.app);
+    var k = S.app ? kurzFor(S.app, cur) : S.settings.kurz || {};
     var ci = cur ? relItems(cur) : [];
     var g = grade(ci);
-    var work = S.items.filter(function (i) { return i.kind !== 'epic' && (i.status === 'in_arbeit' || i.status === 'dev' || i.status === 'uat'); });
-    var openBugs = S.items.filter(function (i) { return i.kind === 'bug' && !CLOSED[i.status]; });
+    var work = items.filter(function (i) { return i.kind !== 'epic' && (i.status === 'in_arbeit' || i.status === 'dev' || i.status === 'uat'); });
+    var openBugs = items.filter(function (i) { return i.kind === 'bug' && !CLOSED[i.status]; });
     var weekAgo = Date.now() - 7 * 864e5;
-    var bugsLastWeek = S.items.filter(function (i) {
+    var bugsLastWeek = items.filter(function (i) {
       return i.kind === 'bug' && new Date(i.created_at) <= weekAgo && !(i.done_at && new Date(i.done_at) <= weekAgo) && i.status !== 'verworfen';
     }).length;
-    var ideasOpen = S.items.filter(function (i) { return i.kind === 'idee' && i.status === 'idee'; });
+    var ideasOpen = items.filter(function (i) { return i.kind === 'idee' && i.status === 'idee'; });
     var month = new Date().toISOString().slice(0, 7);
     var builds = (S.settings.builds || {})[month];
     var dist = FLOW.map(function (s) {
-      return { s: s, n: S.items.filter(function (i) { return i.status === s && i.kind !== 'epic' && i.kind !== 'idee' && !(s === 'live' && i.done_at && new Date(i.done_at) < Date.now() - 30 * 864e5); }).length };
+      return { s: s, n: items.filter(function (i) { return i.status === s && i.kind !== 'epic' && i.kind !== 'idee' && !(s === 'live' && i.done_at && new Date(i.done_at) < Date.now() - 30 * 864e5); }).length };
     });
-    var mine = (S.todos.todos || []).filter(function (t) { return t.owner === S.me.person || t.owner === 'beide'; }).slice(0, 6);
+    var mine = (S.todos.todos || []).filter(function (t) { return (t.owner === S.me.person || t.owner === 'beide') && todoFits(t); }).slice(0, 6);
     var miles = (S.todos.milestones || []).slice(0, 4);
-    var rels = S.releases.filter(function (r) { return r.status !== 'live'; });
-    var prod = S.releases.filter(function (r) { return r.status === 'live' && r.app === 'coach'; }).sort(function (a, b) { return b.sort - a.sort; })[0];
+    var rels = releases.filter(function (r) { return r.status !== 'live'; });
+    var prod = releases.filter(function (r) { return r.status === 'live' && r.app === (S.app || 'coach'); }).sort(function (a, b) { return b.sort - a.sort; })[0];
     var envRow = function (name, list, note) {
       return '<tr><td><b>' + name + '</b></td><td>' + (list || '–') + '</td><td class="lbl">' + note + '</td></tr>';
     };
-    var relNames = function (st) { return S.releases.filter(function (r) { return r.status === st; }).map(function (r) { return h(r.id); }).join(', '); };
+    var relNames = function (st) { return releases.filter(function (r) { return r.status === st; }).map(function (r) { return h(r.id); }).join(', '); };
 
-    shell('', '<div class="top"><div><p class="lbl">' + new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</p><h1>Übersicht</h1></div>' +
+    shell('', '<div class="top"><div><p class="lbl">' + new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</p><h1>Übersicht' + (S.app ? ' ' + APP[S.app] : '') + '</h1></div>' +
       '<button class="btn sm" id="b-reload">Aktualisieren</button></div>' +
 
-      '<section class="card hi"><div class="hd"><p class="lbl">Kurz gesagt</p>' + (isAdmin() ? '<button class="btn link" id="b-kurz">Bearbeiten</button>' : '') + '</div>' +
+      '<section class="card hi"><div class="hd"><p class="lbl">Kurz gesagt</p>' + (isAdmin() && !S.app ? '<button class="btn link" id="b-kurz">Bearbeiten</button>' : '') + '</div>' +
       '<p style="font-size:19px;line-height:1.45;margin:8px 0 14px">' + h(k.text || 'Noch kein Text hinterlegt.') + '</p>' +
       '<div class="grid g3" style="gap:12px">' +
       [['Jetzt dran', k.dran], ['Als Nächstes', k.next], ['Wartet auf', k.wait]].map(function (x) {
         return '<div><p class="lbl">' + x[0] + '</p><p style="margin:4px 0 0">' + h(x[1] || '–') + '</p></div>';
       }).join('') + '</div></section>' +
+
+      (S.app ? '' : '<section class="row" aria-label="Apps">' + ['coach', 'player'].map(appCard).join('') + '</section>') +
 
       '<section class="grid g-kpi">' +
       kpi('In Arbeit', work.length, 'davon in UAT: ' + work.filter(function (i) { return i.status === 'uat'; }).length, '#/board') +
@@ -545,9 +594,9 @@
       return '<select data-f="' + name + '" aria-label="' + label + '"><option value="">' + label + ': alle</option>' +
         Object.keys(opts).map(function (k) { return '<option value="' + h(k) + '"' + (f[name] === k ? ' selected' : '') + '>' + h(opts[k]) + '</option>'; }).join('') + '</select>';
     };
-    var relOpts = {}; S.releases.forEach(function (r) { relOpts[r.id] = r.id; }); relOpts['-'] = 'ohne Release';
+    var relOpts = {}; myReleases().forEach(function (r) { relOpts[r.id] = r.id; }); relOpts['-'] = 'ohne Release';
     return '<div class="filters" data-key="' + key + '"><input data-f="q" placeholder="Suchen (Titel oder TS-Nummer)" value="' + h(f.q || '') + '" style="width:260px;height:36px;font-size:14px;border-radius:18px">' +
-      sel('kind', 'Art', KIND) + sel('app', 'App', APP) + sel('release', 'Release', relOpts) + sel('assignee', 'Wer', PEOPLE) +
+      sel('kind', 'Art', KIND) + (S.app ? '' : sel('app', 'App', APP)) + sel('release', 'Release', relOpts) + sel('assignee', 'Wer', PEOPLE) +
       (withStatus ? sel('status', 'Status', STATUS) : '') + '</div>';
   }
   function applyFilter(key, items) {
@@ -579,7 +628,7 @@
     shell('board', '<div class="top"><div><p class="lbl">Ziehen ändert den Status' + (isAdmin() ? '' : ' (nur Jens)') + '</p><h1>Board</h1></div>' +
       '<a class="btn sm" href="#/neu">+ ' + (isAdmin() ? 'Work Item' : 'Idee') + '</a></div>' + filterBar('board') + '<div class="scroll" id="board-wrap"></div>');
     var draw = function () {
-      var items = applyFilter('board', S.items.filter(function (i) {
+      var items = applyFilter('board', myItems().filter(function (i) {
         return i.kind !== 'epic' && i.kind !== 'idee' && (i.status !== 'live' || !i.done_at || new Date(i.done_at) > Date.now() - 21 * 864e5);
       }));
       document.getElementById('board-wrap').innerHTML = '<div class="board">' + FLOW.map(function (s) {
@@ -616,7 +665,7 @@
     shell('liste', '<div class="top"><div><h1>Alle Work Items</h1></div><a class="btn sm" href="#/neu">+ ' + (isAdmin() ? 'Work Item' : 'Idee') + '</a></div>' +
       filterBar('liste', true) + '<section class="card" id="list-wrap"></section>');
     var draw = function () {
-      var items = applyFilter('liste', S.items.slice()).sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
+      var items = applyFilter('liste', myItems()).sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
       document.getElementById('list-wrap').innerHTML = '<p class="lbl">' + items.length + ' Work Items</p>' + itemTable(items, false);
     };
     draw();
@@ -728,7 +777,7 @@
   function editItem(i) {
     var admin = isAdmin();
     if (i && !admin) { location.hash = '#/item/' + i.id; return; }
-    var v = i || { kind: admin ? 'feature' : 'idee', status: admin ? 'konzept' : 'idee', priority: 2, app: 'coach', criteria: [], links: [], todo_nrs: [] };
+    var v = i || { kind: admin ? 'feature' : 'idee', status: admin ? 'konzept' : 'idee', priority: 2, app: S.app || 'coach', criteria: [], links: [], todo_nrs: [] };
     var opt = function (map, cur) { return Object.keys(map).map(function (k) { return '<option value="' + h(k) + '"' + (String(cur) === k ? ' selected' : '') + '>' + h(map[k]) + '</option>'; }).join(''); };
     var relOpts = { '': '– ohne –' }; S.releases.forEach(function (r) { relOpts[r.id] = r.id + ' · ' + r.name; });
     var epics = { '': '– kein Epic –' }; S.items.filter(function (x) { return x.kind === 'epic'; }).forEach(function (x) { epics[x.id] = ts(x.id) + ' ' + x.title; });
@@ -741,8 +790,9 @@
       fld('Titel', inp('title', v.title, ' required maxlength="140"'), true) +
       fld('In einem Satz', inp('summary', v.summary, ' maxlength="240"'), true) +
       fld('Beschreibung', '<textarea name="description" rows="6">' + h(v.description) + '</textarea>', true) +
+      fld('App', '<select name="app">' + opt(APP, v.app) + '</select>') +
       (admin ? fld('Art', '<select name="kind">' + opt(KIND, v.kind) + '</select>') + fld('Status', '<select name="status">' + opt(STATUS, v.status) + '</select>') +
-        fld('App', '<select name="app">' + opt(APP, v.app) + '</select>') + fld('Bereich', inp('area', v.area, ' placeholder="Platz, Kabine, Team, KI …"')) +
+        fld('Bereich', inp('area', v.area, ' placeholder="Platz, Kabine, Team, KI …"')) +
         fld('Release', '<select name="release_id">' + opt(relOpts, v.release_id || '') + '</select>') + fld('Version (vierstellig)', inp('version', v.version, ' placeholder="3.2.1.0"')) +
         fld('Epic', '<select name="parent_id">' + opt(epics, v.parent_id || '') + '</select>') + fld('Zuständig', '<select name="assignee"><option value="">–</option>' + opt(PEOPLE, v.assignee || '') + '</select>') +
         fld('Priorität', '<select name="priority">' + opt(PRIO, v.priority) + '</select>') + fld('Aufwand geplant (Tage)', inp('effort_plan', v.effort_plan, ' type="number" step="0.5" min="0"')) +
@@ -759,10 +809,10 @@
     document.getElementById('f-item').onsubmit = function (e) {
       e.preventDefault();
       var f = e.target, num = function (x) { return x === '' ? null : Number(x); };
-      var row = { title: f.title.value.trim(), summary: f.summary.value.trim() || null, description: f.description.value.trim() || null, source: f.source.value.trim() || null };
+      var row = { title: f.title.value.trim(), summary: f.summary.value.trim() || null, description: f.description.value.trim() || null, source: f.source.value.trim() || null, app: f.app.value };
       if (admin) {
         Object.assign(row, {
-          kind: f.kind.value, status: f.status.value, app: f.app.value, area: f.area.value.trim() || null, release_id: f.release_id.value || null,
+          kind: f.kind.value, status: f.status.value, area: f.area.value.trim() || null, release_id: f.release_id.value || null,
           version: f.version.value.trim() || null, parent_id: num(f.parent_id.value), assignee: f.assignee.value || null, priority: Number(f.priority.value),
           effort_plan: num(f.effort_plan.value), effort_actual: num(f.effort_actual.value), target_label: f.target_label.value.trim() || null,
           abo: f.abo.value.trim() || null, blocked: f.blocked.value.trim() || null,
@@ -790,8 +840,8 @@
   function releases() {
     var year = 2027;
     var roadmapRows = [
-      ['Releases', S.releases.filter(function (r) { return r.status !== 'live'; }).map(function (r) { return { label: r.id, m: monthOf(r.target_label || r.target_on), href: '#/releases', plan: r.status === 'geplant' }; })],
-      ['Epics', S.items.filter(function (i) { return i.kind === 'epic' && i.status !== 'live' && i.status !== 'verworfen'; }).map(function (i) { return { label: i.title, m: monthOf(i.target_label), href: '#/item/' + i.id, plan: i.status === 'konzept' }; })]
+      ['Releases', myReleases().filter(function (r) { return r.status !== 'live'; }).map(function (r) { return { label: r.id, m: monthOf(r.target_label || r.target_on), href: '#/releases', plan: r.status === 'geplant' }; })],
+      ['Epics', myItems().filter(function (i) { return i.kind === 'epic' && i.status !== 'live' && i.status !== 'verworfen'; }).map(function (i) { return { label: i.title, m: monthOf(i.target_label), href: '#/item/' + i.id, plan: i.status === 'konzept' }; })]
     ];
     var gantt = '<div class="scroll"><div class="gantt"><div class="r h"><span></span>' + MONTHS.map(function (m) { return '<span>' + m.charAt(0).toUpperCase() + m.slice(1, 3) + '</span>'; }).join('') + '</div>' +
       roadmapRows.map(function (row) {
@@ -804,7 +854,7 @@
 
     shell('releases', '<div class="top"><div><h1>Releases & Roadmap</h1><p class="lbl">Entwicklungsgrad je Release, Checkliste für den Releasetag, Zeitstrahl ' + year + '</p></div></div>' +
       '<section class="card"><h2>Roadmap ' + year + '</h2><p class="lbl">gestrichelt = noch Konzept oder geplant</p>' + gantt + '</section>' +
-      S.releases.slice().sort(function (a, b) { return (a.status === 'live') - (b.status === 'live') || a.sort - b.sort; }).map(function (r) {
+      myReleases().sort(function (a, b) { return (a.status === 'live') - (b.status === 'live') || a.sort - b.sort; }).map(function (r) {
         var it = relItems(r), g = grade(it), c = r.checklist || [];
         return '<section class="card"><div class="top"><div><p class="lbl">' + h(REL_KIND[r.kind]) + ' · ' + h(APP[r.app] || r.app) + (r.branch ? ' · ' + h(r.branch) : '') + '</p><h2 style="font-size:20px">' + h(r.id) + ' · ' + h(r.name) + '</h2>' +
           '<p class="lbl" style="margin-top:4px">' + h(r.summary || '') + '</p></div>' +
@@ -864,14 +914,14 @@
     });
   }
   function ideas() {
-    var all = S.items.filter(function (i) { return i.kind === 'idee' || (i.kind !== 'bug' && (i.status === 'konzept' || i.status === 'idee')); });
-    var open = S.items.filter(function (i) { return i.kind === 'idee' && (i.status === 'idee' || i.status === 'zurueckgestellt'); });
-    var concepts = S.items.filter(function (i) { return i.kind !== 'idee' && i.kind !== 'bug' && i.status === 'konzept'; });
+    var all = myItems().filter(function (i) { return i.kind === 'idee' || (i.kind !== 'bug' && (i.status === 'konzept' || i.status === 'idee')); });
+    var open = myItems().filter(function (i) { return i.kind === 'idee' && (i.status === 'idee' || i.status === 'zurueckgestellt'); });
+    var concepts = myItems().filter(function (i) { return i.kind !== 'idee' && i.kind !== 'bug' && i.status === 'konzept'; });
     var funnel = [
-      ['Ideen', S.items.filter(function (i) { return i.kind === 'idee'; }).length, '#5CC8FF'],
-      ['Konzept', S.items.filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && i.status === 'konzept'; }).length, COLOR.konzept],
-      ['In Umsetzung', S.items.filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && ['bereit', 'in_arbeit', 'dev', 'uat'].indexOf(i.status) >= 0; }).length, COLOR.in_arbeit],
-      ['Fertig', S.items.filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && (i.status === 'freigegeben' || i.status === 'live'); }).length, COLOR.live]
+      ['Ideen', myItems().filter(function (i) { return i.kind === 'idee'; }).length, '#5CC8FF'],
+      ['Konzept', myItems().filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && i.status === 'konzept'; }).length, COLOR.konzept],
+      ['In Umsetzung', myItems().filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && ['bereit', 'in_arbeit', 'dev', 'uat'].indexOf(i.status) >= 0; }).length, COLOR.in_arbeit],
+      ['Fertig', myItems().filter(function (i) { return i.kind !== 'bug' && i.kind !== 'idee' && (i.status === 'freigegeben' || i.status === 'live'); }).length, COLOR.live]
     ];
     var fmax = Math.max.apply(null, funnel.map(function (f) { return f[1]; })) || 1;
     var rated = open.map(function (i) { return { i: i, a: avgVotes(i.id) }; }).filter(function (x) { return x.a.value && x.a.cost; });

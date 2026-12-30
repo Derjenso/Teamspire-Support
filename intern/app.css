@@ -14,6 +14,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav a.on{background:var(--field);color:var(--ink);font-weight:600}
 .brand{display:flex;align-items:center;gap:10px;padding:0 12px 20px}
 .brand b{display:block;font-size:16px}.brand small{color:var(--mute);font-size:12px}
+.seg{display:flex;gap:4px;margin:0 4px 14px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.seg button{flex:1;height:44px;border:0;border-radius:9px;background:none;color:var(--ink2);cursor:pointer;font-size:14px}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--field);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--green)}
 .sep{height:1px;background:#1A2230;margin:14px 8px}
 .who{display:flex;align-items:center;gap:10px;padding:12px;margin-top:auto}
 .av{width:32px;height:32px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
