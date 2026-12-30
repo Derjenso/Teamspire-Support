@@ -158,7 +158,7 @@
       else localStorage.removeItem(KEEP_FLAG);
       f.querySelector('button').disabled = true;
       sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.pw.value }).then(function (r) {
-        if (r.error) return loginView(r.error.message === 'Invalid login credentials' ? 'E-Mail oder Passwort stimmt nicht.' : r.error.message);
+        if (r.error) return loginView(r.error.message === 'Invalid login credentials' ? 'E-Mail oder Passwort stimmt nicht.' : /fetch/i.test(r.error.message) ? 'Keine Verbindung zum Server. Bitte Internet prüfen und nochmal versuchen.' : r.error.message);
         boot();
       });
     };
