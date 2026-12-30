@@ -100,3 +100,21 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line2);bor
 dialog::backdrop{background:rgba(0,0,0,.6)}
 @media(max-width:700px){main{padding:20px 16px 40px}.nav{border-right:0;border-bottom:1px solid #1A2230}.steps{grid-template-columns:repeat(4,minmax(0,1fr))}h1{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.md{font-size:15px;line-height:1.6;color:var(--ink2)}
+.md>*:first-child{margin-top:0}.md p{margin:10px 0}
+.md h2{font-size:21px;color:var(--ink);margin:28px 0 10px;padding-top:6px;scroll-margin-top:16px}
+.md h3{font-size:17px;color:var(--ink);margin:22px 0 8px;scroll-margin-top:16px}
+.md h4,.md h5,.md h6{font-size:15px;color:var(--ink);margin:18px 0 6px}
+.md b{color:var(--ink)}.md a{color:var(--green)}
+.md ul,.md ol{margin:8px 0;padding-left:24px}.md li{margin:4px 0}
+.md li.task{list-style:none;margin-left:-22px;display:block}
+.md .box{display:inline-block;width:14px;height:14px;border:1.5px solid var(--line2);border-radius:4px;margin-right:8px;vertical-align:-2px}.md .box.on{background:var(--green);border-color:var(--green)}
+.md code{font-family:ui-monospace,monospace;font-size:13px;background:var(--field);border-radius:5px;padding:1px 5px;color:var(--ink)}
+.md pre{background:var(--field);border-radius:12px;padding:12px 14px;overflow-x:auto}.md pre code{background:none;padding:0}
+.md blockquote{margin:12px 0;padding:4px 16px;border-left:3px solid var(--line2);color:var(--ink2)}
+.md hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.md .md-t{margin:12px 0;font-size:14px}.md .md-t td{vertical-align:top}
+.md-prev{max-height:520px;overflow:hidden;position:relative;margin-top:8px}
+.concept{border-top:3px solid #8E7CF0}
+.toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.toc ol{margin:10px 0 0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px}.toc a{color:var(--ink2)}.toc a:hover{color:var(--ink)}
+.md-prev::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,var(--card));pointer-events:none}
