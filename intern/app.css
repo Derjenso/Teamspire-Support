@@ -117,3 +117,4 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .md-prev{max-height:520px;overflow:hidden;position:relative;margin-top:8px}
 .concept{border-top:3px solid #8E7CF0}
 .toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.toc ol{margin:10px 0 0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px}.toc a{color:var(--ink2)}.toc a:hover{color:var(--ink)}
+.md-prev::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,var(--card));pointer-events:none}

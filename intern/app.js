@@ -1129,6 +1129,7 @@
     var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n'), out = [], heads = 0;
     for (var k = 0; k < lines.length; k++) {
       if (/^#\s/.test(lines[k])) continue;
+      if (!heads && /^\d{1,2}\\?\. .* · @/.test(lines[k])) continue;
       if (/^##\s/.test(lines[k]) && ++heads > 1) break;
       out.push(lines[k]);
       if (out.join('\n').length > 2500) { out.push('', '…'); break; }
@@ -1150,8 +1151,8 @@
     var list = conceptsOf(i.id);
     if (!list.length) return '';
     return list.map(function (c) {
-      return '<section class="card concept"><div class="hd"><h2>Konzept: ' + h(c.title) + '</h2><a href="#/konzepte/' + c.id + '">Ganzes Konzept lesen</a></div>' +
-        '<p class="lbl">' + conceptMeta(c) + '</p><div class="md md-prev" data-prev="' + c.id + '"><p class="lbl">Lädt …</p></div>' +
+      return '<section class="card concept"><p class="lbl">Konzept</p><h2 style="margin-top:2px">' + h(c.title) + '</h2>' +
+        '<p class="lbl" style="margin-top:4px">' + conceptMeta(c) + '</p><div class="md md-prev" data-prev="' + c.id + '"><p class="lbl">Lädt …</p></div>' +
         '<div style="margin-top:10px"><a class="btn sm" href="#/konzepte/' + c.id + '">Ganzes Konzept lesen</a></div></section>';
     }).join('');
   }
