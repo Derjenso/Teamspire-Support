@@ -58,7 +58,7 @@
   var PARTS = { notes: 'Release Notes', support: 'Support-Webseite', review: 'App-Review-Skript', e2e: 'E2E-Testkatalog', asc: 'App Store Connect', testcases: 'Key-Tester-Testcases', sql: 'SQL' };
   var CLOSED = { live: 1, freigegeben: 1, verworfen: 1 };
 
-  var S = { me: null, items: [], releases: [], settings: {}, votes: [], todos: { todos: [], milestones: [] }, loadedAt: 0, filters: {}, app: localStorage.getItem(APP_KEY) || '' };
+  var S = { me: null, items: [], releases: [], settings: {}, votes: [], todos: { todos: [], milestones: [] }, concepts: [], loadedAt: 0, filters: {}, app: localStorage.getItem(APP_KEY) || '' };
   var SWITCH = [['', 'Alle'], ['coach', 'Coach'], ['player', 'Player']];
   if (!SWITCH.some(function (x) { return x[0] === S.app; })) S.app = '';
 
@@ -285,7 +285,9 @@
       sb.from('intern_releases').select('*').order('sort'),
       sb.from('intern_settings').select('*').eq('id', 1).maybeSingle(),
       sb.from('intern_votes').select('*'),
-      sb.rpc('intern_todos')
+      sb.rpc('intern_todos'),
+      sb.from('intern_concepts').select('id,title,doc_url,doc_rev,item_ids,synced_at').order('title')
+        .then(function (r) { return { data: r.error ? null : r.data, missing: !!r.error }; })
     ]).then(function (r) {
       var err = r.find(function (x) { return x.error; });
       if (err) throw err.error;
@@ -294,6 +296,8 @@
       S.settings = r[2].data || {};
       S.votes = r[3].data || [];
       S.todos = r[4].data || { todos: [], milestones: [] };
+      S.concepts = r[5].data || [];
+      S.conceptsMissing = r[5].missing;
       S.loadedAt = Date.now();
       if (first && !S.listening) {
         S.listening = true;
@@ -315,7 +319,7 @@
   function updItem(id, patch, okMsg) { return save(sb.from('intern_work_items').update(patch).eq('id', id), okMsg); }
 
   /* ---------- Rahmen ---------- */
-  var NAV = [['', 'Übersicht'], ['board', 'Board'], ['liste', 'Alle Work Items'], ['releases', 'Releases & Roadmap'], ['ideen', 'Ideen & Konzepte']];
+  var NAV = [['', 'Übersicht'], ['board', 'Board'], ['liste', 'Alle Work Items'], ['releases', 'Releases & Roadmap'], ['ideen', 'Ideen & Konzepte'], ['konzepte', 'Konzept-Dokumente']];
   function route() {
     var p = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
     return { page: p[0] || '', id: p[1], sub: p[2] };
@@ -350,6 +354,8 @@
       if (r.page === 'neu') return editItem(null);
       if (r.page === 'releases') return releases();
       if (r.page === 'ideen') return ideas();
+      if (r.page === 'konzepte' && r.id) return conceptView(r.id);
+      if (r.page === 'konzepte') return concepts();
       if (r.page === 'konto') return account();
       location.hash = '';
     } catch (e) { fail(e); }
@@ -598,7 +604,7 @@
     return '<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>ID</th>' + (S.app ? '' : '<th>App</th>') + '<th>Titel</th><th>Status</th>' +
       (compact ? '' : '<th>Art</th>') + '<th>Release</th><th>Wer</th>' + (compact ? '' : '<th>Geändert</th>') + '</tr></thead><tbody>' +
       items.map(function (i) {
-        return '<tr><td class="lbl nw">' + ts(i.id) + '</td>' + (S.app ? '' : '<td>' + appTag(i.app) + '</td>') + '<td><a href="#/item/' + i.id + '">' + h(i.title) + '</a>' + (i.blocked ? ' <span class="tag bug">blockiert</span>' : '') + '</td><td>' + chip(i.status) + '</td>' +
+        return '<tr><td class="lbl nw">' + ts(i.id) + '</td>' + (S.app ? '' : '<td>' + appTag(i.app) + '</td>') + '<td><a href="#/item/' + i.id + '">' + h(i.title) + '</a>' + (i.blocked ? ' <span class="tag bug">blockiert</span>' : '') + (conceptsOf(i.id).length ? ' <span class="tag" title="Konzept im Intranet">Konzept</span>' : '') + '</td><td>' + chip(i.status) + '</td>' +
           (compact ? '' : '<td>' + kindTag(i.kind) + '</td>') +
           '<td class="lbl nw">' + h(i.release_id || '–') + '</td><td>' + av(i.assignee, true) + '</td>' + (compact ? '' : '<td class="lbl">' + ago(i.updated_at) + '</td>') + '</tr>';
       }).join('') + '</tbody></table></div>';
@@ -720,6 +726,7 @@
       '<div style="flex:2 1 520px;display:flex;flex-direction:column;gap:16px">' +
       (i.summary ? '<section class="card"><p class="lbl">In einem Satz</p><p style="font-size:17px;margin:6px 0 0">' + h(i.summary) + '</p></section>' : '') +
       (i.description ? '<section class="card"><h2>Beschreibung</h2><p style="white-space:pre-wrap;margin:8px 0 0">' + h(i.description) + '</p></section>' : '') +
+      conceptCards(i) +
       (crit.length ? '<section class="card"><h2>Akzeptanzkriterien</h2><p class="lbl">' + crit.filter(function (c) { return c.done; }).length + ' von ' + crit.length + ' erfüllt</p><div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">' +
         crit.map(function (c, k) { return '<label class="check"><input type="checkbox" data-crit="' + k + '"' + (c.done ? ' checked' : '') + (isAdmin() ? '' : ' disabled') + '><span>' + h(c.t) + '</span></label>'; }).join('') + '</div></section>' : '') +
       (children.length ? '<section class="card"><div class="hd"><h2>Work Items in diesem Epic</h2><span class="lbl">' + grade(children.filter(counted)) + ' % fertig</span></div>' + stackBar(children.filter(counted), 10) + itemTable(children, true) + '</section>' : '') +
@@ -760,6 +767,7 @@
       };
     });
     bindVotes(i);
+    loadConceptPreviews(i);
     document.getElementById('f-comment').onsubmit = function (e) {
       e.preventDefault();
       var body = e.target.body.value.trim();
@@ -987,6 +995,213 @@
     });
     document.querySelectorAll('[data-park]').forEach(function (b) {
       b.onclick = function () { var it = byId(b.getAttribute('data-park')); updItem(it.id, { status: it.status === 'zurueckgestellt' ? 'idee' : 'zurueckgestellt' }); };
+    });
+  }
+
+  /* ---------- Konzepte (Volltext der Konzept-Docs) ---------- */
+  // Markdown aus dem Doc-Export sicher anzeigen: erst alles escapen, dann nur bekannte Formate.
+  function mdInline(s) {
+    var keep = [];
+    var put = function (html) { keep.push(html); return '\u0000' + (keep.length - 1) + '\u0000'; };
+    s = s.replace(/`([^`]+)`/g, function (_, c) { return put('<code>' + h(c) + '</code>'); });
+    s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|>~<])/g, function (_, c) { return put(h(c)); });
+    s = h(s);
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (_, alt) { return put('<span class="lbl">[Bild' + (alt ? ': ' + alt : '') + ' – im Original-Doc]</span>'); });
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, url) {
+      var u = url.replace(/&amp;/g, '&');
+      return /^https:\/\//i.test(u) ? put('<a href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>') : txt;
+    });
+    s = s.replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>');
+    s = s.replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\w)/g, '$1<i>$2</i>');
+    s = s.replace(/(^|[^\w])_(?!\s)([^_]+?)_(?!\w)/g, '$1<i>$2</i>');
+    s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+    return s.replace(/\u0000(\d+)\u0000/g, function (_, n) { return keep[Number(n)]; });
+  }
+  function mdCells(line) {
+    var t = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+    var out = [], cur = '';
+    for (var k = 0; k < t.length; k++) {
+      if (t[k] === '\\' && t[k + 1] === '|') { cur += '\\|'; k++; continue; }
+      if (t[k] === '|') { out.push(cur.trim()); cur = ''; continue; }
+      cur += t[k];
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  function slug(txt, used) {
+    var b = txt.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9äöüß]+/g, '-').replace(/^-|-$/g, '') || 'abschnitt';
+    var s = b, n = 2;
+    while (used[s]) s = b + '-' + n++;
+    used[s] = 1;
+    return s;
+  }
+  // Gibt { html, toc } zurück. toc = Überschriften der 2. Ebene für das Inhaltsverzeichnis.
+  function md(src) {
+    var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+    var toc = [], used = {};
+    var isList = function (l) { return /^\s*([-*+]|\d+[.)])\s+/.test(l); };
+    var isBlockStart = function (l) { return /^(#{1,6})\s|^```|^\s*>|^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l) || isList(l) || /^\s*\|/.test(l); };
+    function para(buf) {
+      return '<p>' + buf.map(function (l, k) {
+        var br = /\\$/.test(l) || / {2,}$/.test(l);
+        var txt = mdInline(l.replace(/\\$/, '').trim());
+        return txt + (br && k < buf.length - 1 ? '<br>' : '');
+      }).join(' ') + '</p>';
+    }
+    function list(i) {
+      var base = lines[i].match(/^\s*/)[0].length;
+      var ordered = /^\s*\d+[.)]\s/.test(lines[i]);
+      var start = ordered ? parseInt(lines[i].trim(), 10) : 1;
+      var html = '', items = [];
+      while (i < lines.length) {
+        var l = lines[i];
+        if (!l.trim()) {
+          var nx = lines[i + 1];
+          if (nx !== undefined && (isList(nx) && nx.match(/^\s*/)[0].length >= base || (/^\s+\S/.test(nx) && nx.match(/^\s*/)[0].length > base))) { i++; continue; }
+          break;
+        }
+        var ind = l.match(/^\s*/)[0].length;
+        if (isList(l) && ind === base) {
+          items.push({ text: l.replace(/^\s*([-*+]|\d+[.)])\s+/, ''), sub: '' });
+          i++;
+        } else if (isList(l) && ind > base && items.length) {
+          var r = list(i);
+          items[items.length - 1].sub += r.html;
+          i = r.i;
+        } else if (ind > base && items.length && !isList(l)) {
+          items[items.length - 1].text += '\n' + l.trim();
+          i++;
+        } else break;
+      }
+      html = items.map(function (it) {
+        var m = it.text.match(/^\[([ xX])\]\s+([\s\S]*)$/);
+        var body = (m ? m[2] : it.text).split('\n').map(function (x) { return mdInline(x.replace(/\\$/, '')); }).join('<br>');
+        return '<li' + (m ? ' class="task"' : '') + '>' + (m ? '<span class="box' + (m[1] !== ' ' ? ' on' : '') + '" aria-hidden="true"></span>' : '') + body + it.sub + '</li>';
+      }).join('');
+      return { html: ordered ? '<ol' + (start > 1 ? ' start="' + start + '"' : '') + '>' + html + '</ol>' : '<ul>' + html + '</ul>', i: i };
+    }
+    function blocks(from, to) {
+      var out = '', i = from;
+      while (i < to) {
+        var l = lines[i];
+        if (!l.trim()) { i++; continue; }
+        var m;
+        if (/^```/.test(l)) {
+          var code = []; i++;
+          while (i < to && !/^```/.test(lines[i])) code.push(lines[i++]);
+          i++;
+          out += '<pre><code>' + h(code.join('\n')) + '</code></pre>';
+        } else if ((m = l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+          var lvl = Math.max(2, m[1].length), txt = mdInline(m[2]), id = slug(txt, used);
+          if (lvl === 2) toc.push({ id: id, t: txt });
+          out += '<h' + lvl + ' id="k-' + id + '">' + txt + '</h' + lvl + '>';
+          i++;
+        } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) {
+          out += '<hr>'; i++;
+        } else if (/^\s*\|/.test(l) && i + 1 < to && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+          var head = mdCells(l), rows = [];
+          i += 2;
+          while (i < to && /^\s*\|/.test(lines[i])) rows.push(mdCells(lines[i++]));
+          out += '<div class="scroll"><table class="t md-t"><thead><tr>' + head.map(function (c) { return '<th>' + mdInline(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            rows.map(function (r) { return '<tr>' + head.map(function (_, k) { return '<td>' + mdInline((r[k] || '').replace(/<br\s*\/?>/gi, '\n')).replace(/\n/g, '<br>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+        } else if (/^\s*>/.test(l)) {
+          var q = [];
+          while (i < to && /^\s*>/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ''));
+          out += '<blockquote>' + md(q.join('\n')).html + '</blockquote>';
+        } else if (isList(l)) {
+          var r = list(i); out += r.html; i = r.i;
+        } else {
+          var buf = [];
+          while (i < to && lines[i].trim() && !(buf.length && isBlockStart(lines[i]))) buf.push(lines[i++]);
+          out += para(buf);
+        }
+      }
+      return out;
+    }
+    // Die erste Überschrift ist der Titel des Docs; er steht schon oben auf der Seite.
+    var first = 0;
+    while (first < lines.length && !lines[first].trim()) first++;
+    if (/^#\s/.test(lines[first] || '')) lines[first] = '';
+    return { html: blocks(0, lines.length), toc: toc };
+  }
+  // Erster Abschnitt (bis zur zweiten Zwischenüberschrift) als Vorschau im Work Item.
+  function mdPreview(src) {
+    var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n'), out = [], heads = 0;
+    for (var k = 0; k < lines.length; k++) {
+      if (/^#\s/.test(lines[k])) continue;
+      if (/^##\s/.test(lines[k]) && ++heads > 1) break;
+      out.push(lines[k]);
+      if (out.join('\n').length > 2500) { out.push('', '…'); break; }
+    }
+    return md(out.join('\n')).html;
+  }
+  function conceptsOf(id) { return (S.concepts || []).filter(function (c) { return (c.item_ids || []).indexOf(id) >= 0; }); }
+  function conceptMeta(c) {
+    return 'Doc-Stand ' + (c.doc_rev != null ? h(c.doc_rev) : '–') + ' · übernommen am ' + fmtDate(c.synced_at) +
+      ' · <a href="' + h(safeUrl(c.doc_url)) + '" target="_blank" rel="noopener noreferrer">Original-Doc ↗</a>';
+  }
+  function conceptApps(c) {
+    var a = {};
+    (c.item_ids || []).forEach(function (n) { var i = byId(n); if (i) a[i.app] = 1; });
+    return Object.keys(a);
+  }
+  // Konzept-Karte im Work Item: Kurzfassung aus dem Doc, ganzer Text auf eigener Seite.
+  function conceptCards(i) {
+    var list = conceptsOf(i.id);
+    if (!list.length) return '';
+    return list.map(function (c) {
+      return '<section class="card concept"><div class="hd"><h2>Konzept: ' + h(c.title) + '</h2><a href="#/konzepte/' + c.id + '">Ganzes Konzept lesen</a></div>' +
+        '<p class="lbl">' + conceptMeta(c) + '</p><div class="md md-prev" data-prev="' + c.id + '"><p class="lbl">Lädt …</p></div>' +
+        '<div style="margin-top:10px"><a class="btn sm" href="#/konzepte/' + c.id + '">Ganzes Konzept lesen</a></div></section>';
+    }).join('');
+  }
+  function loadConceptPreviews(i) {
+    var list = conceptsOf(i.id);
+    if (!list.length) return;
+    sb.from('intern_concepts').select('id,body_md').in('id', list.map(function (c) { return c.id; })).then(function (r) {
+      (r.data || []).forEach(function (c) {
+        var el = document.querySelector('[data-prev="' + c.id + '"]');
+        if (el) el.innerHTML = mdPreview(c.body_md);
+      });
+    });
+  }
+  function concepts() {
+    var list = (S.concepts || []).filter(function (c) { return !S.app || conceptApps(c).indexOf(S.app) >= 0; });
+    shell('konzepte', '<div class="top"><div><h1>Konzepte</h1><p class="lbl">Der volle Text aller Konzept-Docs, je Work Item. Claude übernimmt jede Änderung am Doc; maßgeblich bleibt das Original-Doc.</p></div></div>' +
+      (S.conceptsMissing ? '<section class="card"><p class="lbl">Die Tabelle für Konzepte ist in der Datenbank noch nicht angelegt (SQL 2026-12-30_intern-konzepte.sql).</p></section>' :
+      '<section class="card"><div class="scroll"><table class="t"><thead><tr><th>Konzept</th><th>Work Items</th><th>Doc-Stand</th><th>Übernommen</th></tr></thead><tbody>' +
+      (list.length ? list.map(function (c) {
+        return '<tr><td><a href="#/konzepte/' + c.id + '">' + h(c.title) + '</a></td><td>' + (c.item_ids || []).map(function (n) {
+          var i = byId(n);
+          return i ? '<a href="#/item/' + n + '" class="tag" style="color:var(--ink2)" title="' + h(i.title) + '">' + ts(n) + '</a>' : '';
+        }).join(' ') + '</td><td>' + (c.doc_rev != null ? h(c.doc_rev) : '–') + '</td><td class="nw">' + fmtDate(c.synced_at) + '</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="lbl">Noch keine Konzepte übernommen.</td></tr>') + '</tbody></table></div></section>'));
+  }
+  function conceptView(id) {
+    var c = (S.concepts || []).find(function (x) { return x.id === Number(id); });
+    if (!c) { shell('konzepte', '<div><a href="#/konzepte" class="lbl">← Konzepte</a></div><h1>Nicht gefunden</h1><p class="lbl">Dieses Konzept gibt es nicht.</p>'); return; }
+    var items = (c.item_ids || []).map(byId).filter(Boolean);
+    shell('konzepte', '<div><a href="#/konzepte" class="lbl">← Konzepte</a></div>' +
+      '<div class="top"><div><p class="lbl">Konzept</p><h1>' + h(c.title) + '</h1></div><a class="btn sm" href="' + h(safeUrl(c.doc_url)) + '" target="_blank" rel="noopener noreferrer">Original-Doc ↗</a></div>' +
+      '<p class="lbl">' + conceptMeta(c) + '. Grafiken und Mockups aus dem Doc sind hier nur als Text beschrieben.</p>' +
+      (items.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + items.map(function (i) {
+        return '<a class="chip card" style="padding:8px 12px;border-radius:12px;color:var(--ink)" href="#/item/' + i.id + '">' + appTag(i.app) + ' ' + ts(i.id) + ' ' + h(i.title) + ' ' + chip(i.status) + '</a>';
+      }).join('') + '</div>' : '') +
+      '<div class="row" style="align-items:flex-start"><article class="card md" id="k-body" style="flex:3 1 560px"><p class="lbl">Lädt …</p></article>' +
+      '<nav class="card toc" id="k-toc" aria-label="Inhalt" style="flex:1 1 240px" hidden></nav></div>');
+    sb.from('intern_concepts').select('body_md').eq('id', c.id).maybeSingle().then(function (r) {
+      var el = document.getElementById('k-body'), tc = document.getElementById('k-toc');
+      if (!el) return;
+      if (r.error || !r.data) { el.innerHTML = '<p class="err">Das Konzept konnte nicht geladen werden.</p>'; return; }
+      var out = md(r.data.body_md);
+      el.innerHTML = out.html;
+      if (out.toc.length > 2) {
+        tc.hidden = false;
+        tc.innerHTML = '<h2>Inhalt</h2><ol>' + out.toc.map(function (t) { return '<li><a href="#k-' + t.id + '" data-jump="k-' + t.id + '">' + t.t + '</a></li>'; }).join('') + '</ol>';
+        tc.querySelectorAll('[data-jump]').forEach(function (a) {
+          a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        });
+      }
     });
   }
 
