@@ -284,4 +284,4 @@ for (const [alias, target] of [['privacy', 'datenschutz'], ['terms', 'nutzungsbe
   write(`${alias}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teamspire</title><meta http-equiv="refresh" content="0; url=../${target}/?lang=en"><link rel="canonical" href="${SITE}${target}/"></head><body style="background:#0A0E13;color:#F2F5F8;font-family:sans-serif"><p><a style="color:#3CE87A" href="../${target}/?lang=en">Continue</a></p></body></html>\n`);
 }
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /intern/\nSitemap: ${SITE}sitemap.xml\n`);

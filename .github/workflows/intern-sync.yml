@@ -1,0 +1,39 @@
+# Meldet Pull Requests mit „TS-<Nummer>“ im Titel an das Intranet www.teamspire.de/intern.
+# Geöffnet → In Arbeit, gemergt nach develop → DEV, nach uat → UAT, nach main/release/hotfix → Freigegeben
+# (Webseite: Live). Der Status geht nur vorwärts. Braucht das Repository-Secret INTERN_SYNC_TOKEN
+# (Wert aus Supabase PROD: select sync_token from intern_secrets;). Ohne Secret passiert nichts.
+name: Intranet-Sync
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, edited, closed]
+
+permissions: {}
+
+jobs:
+  sync:
+    if: >-
+      contains(github.event.pull_request.title, 'TS-') &&
+      (github.event.action != 'closed' || github.event.pull_request.merged) &&
+      (github.event.action == 'closed' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Work Items aktualisieren
+        env:
+          TOKEN: ${{ secrets.INTERN_SYNC_TOKEN }}
+          ACTION: ${{ github.event.action }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "INTERN_SYNC_TOKEN fehlt, nichts zu tun."; exit 0; fi
+          if [ "$ACTION" = "closed" ]; then EVENT=merged; else EVENT=opened; fi
+          BODY=$(jq -n --arg repo "$REPO" --argjson number "$NUMBER" --arg title "$TITLE" --arg url "$URL" --arg base "$BASE" --arg event "$EVENT" \
+            '{repo:$repo, number:$number, title:$title, url:$url, base:$base, event:$event}')
+          curl -sS --fail-with-body --max-time 30 -X POST \
+            -H "Content-Type: application/json" -H "x-intern-token: $TOKEN" \
+            --data "$BODY" "https://hseomisqhrybhfthaeff.supabase.co/functions/v1/team-todo-mail/intern-sync"
+          echo
