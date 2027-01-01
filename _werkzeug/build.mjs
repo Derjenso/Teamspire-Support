@@ -178,7 +178,7 @@ ${both('Dein Trainerbüro in der Hosentasche. Für iPhone, iPad und Apple Watch.
 <li><a href="${R}nutzungsbedingungen/">${both('Nutzungsbedingungen', 'Terms of use')}</a></li>
 <li><a href="${R}impressum/">${both('Impressum', 'Legal notice')}</a></li></ul></div>
 </div>
-<div class="fine"><span>© 2026 Teamspire</span>${both('Apple, iPhone, iPad und Apple Watch sind Marken der Apple Inc.', 'Apple, iPhone, iPad and Apple Watch are trademarks of Apple Inc.')}</div>
+<div class="fine"><span>© 2027 Teamspire · Höfer2 Digital GbR</span>${both('Apple, iPhone, iPad und Apple Watch sind Marken der Apple Inc.', 'Apple, iPhone, iPad and Apple Watch are trademarks of Apple Inc.')}</div>
 </div></footer>
 <script src="${R}assets/site.js?v=${VERSION}" defer></script>
 ${fill(scripts)}
